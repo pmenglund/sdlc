@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "kind": "local_bootstrap_observation",
+  "trust": "unsigned, shared workspace, no acceptance authority",
+  "recorded_at": "2026-12-12T21:07:35+00:00",
+  "base_commit": "bb9d5e7c5b085fad035b97c073e748d051c97aad",
+  "source_state": "uncommitted working tree, selected inputs hashed below",
+  "inputs_sha256": {
+    ".github/workflows/verify.yml": "d8110e6ca9284ab1441293b3b98b542a45f4e9bd571fb7ad7a670cbbae769e97",
+    ".sdlc/config.json": "00114a3cedd3153c06e3ed373e6b0a2fc179f5c5c69afc9068d2ec5ccbcb3399",
+    ".sdlc/requirements.json": "241ce820e57e4375b7a9484388e8c0cc089825a242691f3985b22dd666f63838",
+    "acceptance/cli_test.go": "08b1fafbf56df33dba1e60047630b3b5f80082c3719f7236d7c907881acd430e",
+    "acceptance/single_test.go": "0eb4980f28a341e8fb92e7ed2ee7f86476eeaa64b4a3e85ab62593f9737cfa91",
+    "cmd/sdlc/main.go": "6758cde0749f9f9270389e804310e9c720aa283554f517e6835abe8f4855202f",
+    "go.mod": "600fd730c099ebbd6dd71fdeb15b0ea099e13cf3dd3ac2ae400b203b5ef50d42",
+    "intent.md": "140e0cb8f0f72825c558e74ec23d396711228983d410ce009630fc4e21721b0a",
+    "internal/cli/cli.go": "244785c80640a8038520ecd60bdc1cc8a6bc6222bdfce98833addf1c4cf45bf6",
+    "internal/cli/cli_test.go": "45e842cc2e288c8dd6a25cffcf41d8c31ed773917fc8fa6e437dfd46e5d47379",
+    "internal/cli/race_test.go": "994548e665007ce03cf3c47aaa603e1e75f9047c0f38308c8d041478683b948f",
+    "internal/config/config_linux.go": "616fafe424da629a8be9fe9f381e1f563ca18b2ca85039033ac2e9cafdd77497",
+    "internal/config/config_test.go": "f27c3be3ecf434551c6736001489a357a7e2dcb1e989bc3df4f68cbaa2e59821",
+    "internal/runner/runner_linux.go": "1edb5105cc71640a4242005695e3951e64a035016918b0d044e53a7336517df0",
+    "internal/runner/runner_test.go": "a16facf9a0be4f44b70b942d6a0032ce8a8b7832abe45b8ba5d4ba9c9c826755",
+    "internal/verification/verification.go": "e0cc1b183c7f45fd5418bb8daf69cdac3c8f501cdd452253269a85d7333f6c32",
+    "internal/verification/verification_test.go": "8d8659749942f5bcd373ce8ca9b37ec978ffddaa8b05af87ce70c65ab70dbf47",
+    "schemas/config-v1.json": "de79f668d0340a809e21c5a4dbb3c1a65d154e163e63ad9ffd5dd58e54dbb0b7",
+    "schemas/result-v1.json": "1fdfddd86644a95465d21c2d55c01f30b40d2e902e39e34951d9c7150ecccc04",
+    "testdata/pricing/go.mod": "ecf0c9f088d9c64637f3cd8351ce8e61b71e15bc68476ea65b3dbfd9853196c0",
+    "testdata/pricing/total.go": "d0a21be19cd7947d859d34f7a20e0b0d66795481a8cabeca92e9e4e5ef1cd15f",
+    "testdata/pricing/total_test.go": "f00cd857866a1b83ec462467a406ef7e0a274c3b36ee23fc54015f6a66d48f94",
+    "testdata/racy/counter.go": "625e20d76adb981d8c3bdf82a1bf0ef9b6a33228da59d193a4d333ccf1ed2e98",
+    "testdata/racy/counter_test.go": "e207a6dcfa342f4f9440fdfd29e4c3c635aa1f5261a4dee1d25a517f67b6fdd6",
+    "testdata/racy/go.mod": "71080b57016c5df49884a71476e95b127756ca3b015db610db496bb147d38327",
+    "testdata/wrong-total/go.mod": "ecf0c9f088d9c64637f3cd8351ce8e61b71e15bc68476ea65b3dbfd9853196c0",
+    "testdata/wrong-total/total.go": "ba9fefa9ae898157a9faa291be1c1f549479d378b4faf7385f047bc5975fea61",
+    "testdata/wrong-total/total_test.go": "f00cd857866a1b83ec462467a406ef7e0a274c3b36ee23fc54015f6a66d48f94"
+  },
+  "build": {
+    "command": "go build -trimpath -buildvcs=false -o bin/sdlc ./cmd/sdlc",
+    "sha256": "14e61b4af76a24fe1e5e853f6ca4de669fec83762f13947a6f74ab88aed4de57",
+    "identical_second_local_build": true
+  },
+  "direct_checks_passed": [
+    "gofmt -l . (empty output)",
+    "go mod tidy -diff",
+    "go build ./...",
+    "go vet ./...",
+    "actionlint 1.7.9 .github/workflows/verify.yml"
+  ],
+  "tests": [
+    {
+      "command": "go test -count=1 -json ./...",
+      "start": "2026-12-12T13:06:40.80355775-08:00",
+      "end": "2026-12-12T13:06:43.957446078-08:00",
+      "exit_code": 0,
+      "leaf_tests_passed": 48,
+      "skipped_tests": 0,
+      "packages_without_tests": [
+        "github.com/pmenglund/sdlc/cmd/sdlc"
+      ],
+      "passed": [
+        "acceptance#TestPhase1/P1-001",
+        "acceptance#TestPhase1/P1-002/duplicate-check",
+        "acceptance#TestPhase1/P1-002/duplicate-key",
+        "acceptance#TestPhase1/P1-002/escaped-duplicate",
+        "acceptance#TestPhase1/P1-002/extra-check",
+        "acceptance#TestPhase1/P1-002/extra-value",
+        "acceptance#TestPhase1/P1-002/fraction",
+        "acceptance#TestPhase1/P1-002/malformed",
+        "acceptance#TestPhase1/P1-002/missing-check",
+        "acceptance#TestPhase1/P1-002/no-required",
+        "acceptance#TestPhase1/P1-002/no-timeout",
+        "acceptance#TestPhase1/P1-002/no-version",
+        "acceptance#TestPhase1/P1-002/oversized",
+        "acceptance#TestPhase1/P1-002/unknown",
+        "acceptance#TestPhase1/P1-002/unsupported",
+        "acceptance#TestPhase1/P1-002/wrong-case",
+        "acceptance#TestPhase1/P1-002/wrong-type",
+        "acceptance#TestPhase1/P1-002/zero",
+        "acceptance#TestPhase1/P1-003",
+        "acceptance#TestPhase1/P1-004/build",
+        "acceptance#TestPhase1/P1-004/formatting",
+        "acceptance#TestPhase1/P1-004/healthy",
+        "acceptance#TestPhase1/P1-004/unit",
+        "acceptance#TestPhase1/P1-004/vet",
+        "acceptance#TestPhase1/P1-005/interrupt",
+        "acceptance#TestPhase1/P1-005/missing-go",
+        "acceptance#TestPhase1/P1-005/missing-gofmt",
+        "acceptance#TestPhase1/P1-005/timeout",
+        "acceptance#TestPhase1/P1-006",
+        "acceptance#TestSingleMain/absent",
+        "acceptance#TestSingleMain/existing",
+        "acceptance#TestSingleMain/unusable-vcs",
+        "internal/cli#TestCommandLine",
+        "internal/cli#TestDiagnosticSeparation",
+        "internal/config#TestInitConcurrent",
+        "internal/config#TestPolicy",
+        "internal/config#TestRejectSpecialFiles/directory",
+        "internal/config#TestRejectSpecialFiles/fifo",
+        "internal/config#TestRejectSpecialFiles/linked-dir",
+        "internal/config#TestRejectSpecialFiles/linked-module",
+        "internal/config#TestRejectSpecialFiles/symlink",
+        "internal/runner#TestBoundedOutput",
+        "internal/runner#TestEnvironment",
+        "internal/runner#TestOutcomes",
+        "internal/runner#TestProcessGroup",
+        "internal/verification#TestFailClosed",
+        "internal/verification#TestRace",
+        "internal/verification#TestSummary"
+      ]
+    },
+    {
+      "command": "go test -race -count=1 -json ./...",
+      "start": "2026-12-12T13:06:44.309848371-08:00",
+      "end": "2026-12-12T13:06:48.63378854-08:00",
+      "exit_code": 0,
+      "leaf_tests_passed": 49,
+      "skipped_tests": 0,
+      "packages_without_tests": [
+        "github.com/pmenglund/sdlc/cmd/sdlc"
+      ],
+      "passed": [
+        "acceptance#TestPhase1/P1-001",
+        "acceptance#TestPhase1/P1-002/duplicate-check",
+        "acceptance#TestPhase1/P1-002/duplicate-key",
+        "acceptance#TestPhase1/P1-002/escaped-duplicate",
+        "acceptance#TestPhase1/P1-002/extra-check",
+        "acceptance#TestPhase1/P1-002/extra-value",
+        "acceptance#TestPhase1/P1-002/fraction",
+        "acceptance#TestPhase1/P1-002/malformed",
+        "acceptance#TestPhase1/P1-002/missing-check",
+        "acceptance#TestPhase1/P1-002/no-required",
+        "acceptance#TestPhase1/P1-002/no-timeout",
+        "acceptance#TestPhase1/P1-002/no-version",
+        "acceptance#TestPhase1/P1-002/oversized",
+        "acceptance#TestPhase1/P1-002/unknown",
+        "acceptance#TestPhase1/P1-002/unsupported",
+        "acceptance#TestPhase1/P1-002/wrong-case",
+        "acceptance#TestPhase1/P1-002/wrong-type",
+        "acceptance#TestPhase1/P1-002/zero",
+        "acceptance#TestPhase1/P1-003",
+        "acceptance#TestPhase1/P1-004/build",
+        "acceptance#TestPhase1/P1-004/formatting",
+        "acceptance#TestPhase1/P1-004/healthy",
+        "acceptance#TestPhase1/P1-004/unit",
+        "acceptance#TestPhase1/P1-004/vet",
+        "acceptance#TestPhase1/P1-005/interrupt",
+        "acceptance#TestPhase1/P1-005/missing-go",
+        "acceptance#TestPhase1/P1-005/missing-gofmt",
+        "acceptance#TestPhase1/P1-005/timeout",
+        "acceptance#TestPhase1/P1-006",
+        "acceptance#TestSingleMain/absent",
+        "acceptance#TestSingleMain/existing",
+        "acceptance#TestSingleMain/unusable-vcs",
+        "internal/cli#TestCommandLine",
+        "internal/cli#TestDiagnosticSeparation",
+        "internal/cli#TestRaceDetector",
+        "internal/config#TestInitConcurrent",
+        "internal/config#TestPolicy",
+        "internal/config#TestRejectSpecialFiles/directory",
+        "internal/config#TestRejectSpecialFiles/fifo",
+        "internal/config#TestRejectSpecialFiles/linked-dir",
+        "internal/config#TestRejectSpecialFiles/linked-module",
+        "internal/config#TestRejectSpecialFiles/symlink",
+        "internal/runner#TestBoundedOutput",
+        "internal/runner#TestEnvironment",
+        "internal/runner#TestOutcomes",
+        "internal/runner#TestProcessGroup",
+        "internal/verification#TestFailClosed",
+        "internal/verification#TestRace",
+        "internal/verification#TestSummary"
+      ]
+    }
+  ],
+  "candidate_doctor": {
+    "schema_version": 1,
+    "command": "doctor",
+    "version": "0.1.0-dev",
+    "built_with": "go1.27.5",
+    "status": "passed",
+    "timeout_seconds": 120,
+    "checks": [
+      {
+        "name": "go",
+        "status": "passed",
+        "argv": [
+          "go",
+          "version"
+        ],
+        "exit_code": 0,
+        "duration_ms": 3,
+        "detail": "go1.27.5 linux/amd64"
+      },
+      {
+        "name": "gofmt",
+        "status": "passed",
+        "argv": [
+          "gofmt"
+        ],
+        "exit_code": 0,
+        "duration_ms": 2
+      },
+      {
+        "name": "cgo",
+        "status": "passed",
+        "argv": [
+          "go",
+          "env",
+          "CGO_ENABLED"
+        ],
+        "exit_code": 0,
+        "duration_ms": 3
+      }
+    ]
+  },
+  "candidate_verify": {
+    "schema_version": 1,
+    "command": "verify",
+    "version": "0.1.0-dev",
+    "built_with": "go1.27.5",
+    "status": "passed",
+    "timeout_seconds": 120,
+    "checks": [
+      {
+        "name": "formatting",
+        "status": "passed",
+        "argv": [
+          "gofmt",
+          "-l",
+          "."
+        ],
+        "exit_code": 0,
+        "duration_ms": 4
+      },
+      {
+        "name": "build",
+        "status": "passed",
+        "argv": [
+          "go",
+          "build",
+          "./..."
+        ],
+        "exit_code": 0,
+        "duration_ms": 151
+      },
+      {
+        "name": "vet",
+        "status": "passed",
+        "argv": [
+          "go",
+          "vet",
+          "./..."
+        ],
+        "exit_code": 0,
+        "duration_ms": 54
+      },
+      {
+        "name": "unit",
+        "status": "passed",
+        "argv": [
+          "go",
+          "test",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "duration_ms": 3023
+      },
+      {
+        "name": "race",
+        "status": "passed",
+        "argv": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "duration_ms": 4339
+      }
+    ]
+  },
+  "agent_tokens": null,
+  "cost_usd": null,
+  "independent_approval": null
+}

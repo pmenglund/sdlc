@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "required": ["formatting", "build", "vet", "unit", "race"],
+  "timeout_seconds": 120
+}

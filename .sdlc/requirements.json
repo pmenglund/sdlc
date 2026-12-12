@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "requirements": [
+    {
+      "id": "P1-001",
+      "description": "Safe initialization",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R2",
+      "acceptance": [
+        "Start with all four mandatory checks and a 120 second timeout.",
+        "Refuse an existing file or linked directory without changing the target."
+      ],
+      "methods": [
+        "black-box",
+        "package-test"
+      ],
+      "tests": [
+        "acceptance/cli_test.go#TestPhase1/P1-001",
+        "internal/config/config_test.go#TestInitConcurrent",
+        "internal/config/config_test.go#TestRejectSpecialFiles"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-local.json"
+    },
+    {
+      "id": "P1-002",
+      "description": "Strict configuration",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R3",
+      "acceptance": [
+        "Parse one bounded version 1 JSON policy with known, unique fields.",
+        "Reject invalid limits, reordered, missing or unknown checks before invoking tools."
+      ],
+      "methods": [
+        "black-box",
+        "package-test"
+      ],
+      "tests": [
+        "acceptance/cli_test.go#TestPhase1/P1-002",
+        "internal/config/config_test.go#TestPolicy",
+        "internal/config/config_test.go#TestRejectSpecialFiles"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-local.json"
+    },
+    {
+      "id": "P1-003",
+      "description": "Preflight",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R1",
+      "acceptance": [
+        "Require a regular root go.mod and valid configuration.",
+        "Probe the Go compiler driver and formatter. Reject unavailable tools."
+      ],
+      "methods": [
+        "black-box",
+        "package-test"
+      ],
+      "tests": [
+        "acceptance/cli_test.go#TestPhase1/P1-003",
+        "internal/config/config_test.go#TestRejectSpecialFiles",
+        "acceptance/cli_test.go#TestPhase1/P1-005"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-local.json"
+    },
+    {
+      "id": "P1-004",
+      "description": "Deterministic checks",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R2",
+      "acceptance": [
+        "Run formatting, build, vet, uncached tests and any required race test in order.",
+        "Detect nonempty gofmt output and a deliberately incorrect implementation. Never pass absent or skipped results.",
+        "Verify a single command module without creating or overwriting its binary, even without usable Git metadata."
+      ],
+      "methods": [
+        "black-box",
+        "package-test",
+        "race-detector"
+      ],
+      "tests": [
+        "acceptance/cli_test.go#TestPhase1/P1-004",
+        "internal/verification/verification_test.go#TestSummary",
+        "internal/verification/verification_test.go#TestFailClosed",
+        "internal/verification/verification_test.go#TestRace",
+        "internal/cli/race_test.go#TestRaceDetector",
+        "acceptance/single_test.go#TestSingleMain"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-local.json"
+    },
+    {
+      "id": "P1-005",
+      "description": "Bounded execution",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R2",
+      "acceptance": [
+        "Report start failure, timeout or signal separately from a check violation.",
+        "Limit captured output, cancel the process group and report checks left unrun."
+      ],
+      "methods": [
+        "black-box",
+        "package-test"
+      ],
+      "tests": [
+        "acceptance/cli_test.go#TestPhase1/P1-005",
+        "internal/runner/runner_test.go#TestProcessGroup",
+        "internal/runner/runner_test.go#TestOutcomes",
+        "internal/runner/runner_test.go#TestBoundedOutput"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-local.json"
+    },
+    {
+      "id": "P1-006",
+      "description": "CLI contract",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R1",
+      "acceptance": [
+        "Provide human text, JSON v1 and stable exit codes.",
+        "Keep diagnostics off machine stdout and include the development or release version."
+      ],
+      "methods": [
+        "black-box",
+        "package-test"
+      ],
+      "tests": [
+        "acceptance/cli_test.go#TestPhase1/P1-006",
+        "internal/cli/cli_test.go#TestDiagnosticSeparation",
+        "internal/cli/cli_test.go#TestCommandLine"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-local.json"
+    },
+    {
+      "id": "P1-007",
+      "description": "Child environment",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R3",
+      "acceptance": [
+        "Pass literal arguments. Prevent inheritance of an arbitrary dummy credential or GOFLAGS.",
+        "Use offline, local tools and a temporary home. Document same-user limitations."
+      ],
+      "methods": [
+        "package-test"
+      ],
+      "tests": [
+        "internal/runner/runner_test.go#TestEnvironment"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-local.json"
+    },
+    {
+      "id": "P1-008",
+      "description": "Downstream project lifecycle and repository integrity",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R2",
+      "acceptance": [
+        "Build one CLI per E2E run. Exercise all four commands in a new Git repository and Go module under a path containing spaces.",
+        "Verify a healthy application, observe a specific unit assertion after introducing a defect and reverify the repair with the original tests and policy.",
+        "Report the expected check, exit status and JSON result for Go violations, a race, invalid policy, duplicate initialization, missing tools, timeouts and interruption. A hanging test must release its lock.",
+        "Repeated verification preserves file contents, modes, existing executables, working tree entries and Git status on clean and modified projects.",
+        "Disable Go telemetry inside the disposable tool home and clean it up without changing the operator's settings."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end",
+        "race-detector"
+      ],
+      "tests": [
+        "e2e/lifecycle_test.go#TestFreshRepositoryLifecycle",
+        "e2e/failures_test.go#TestGoViolations",
+        "e2e/failures_test.go#TestRaceViolation",
+        "e2e/failures_test.go#TestPolicyFailures",
+        "e2e/failures_test.go#TestMissingTool",
+        "e2e/cancellation_test.go#TestProcessCleanup",
+        "e2e/integrity_test.go#TestRepositoryIntegrity",
+        "e2e/telemetry_test.go#TestGoTelemetryIsolation"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-e2e.json"
+    }
+  ]
+}
