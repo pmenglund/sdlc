@@ -1,6 +1,6 @@
 # Role instructions
 
-Use one section as a task brief along with the approved inputs and available permissions. These are human-selectable instructions today. The CLI does not launch or restrict agents.
+Use one section as a task brief along with the approved inputs and available permissions. The verifier can author a [private specification](independent-verification.md) and freeze a suite before implementation. The workflow launches only the implementation role using a short fixed brief in the [engine](../internal/workflow/engine.go). Other roles remain human-selected. Only an isolated worker can enforce the full permission boundaries.
 
 ## Common rules
 

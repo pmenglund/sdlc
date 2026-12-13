@@ -2,17 +2,19 @@
 
 A verification CLI for Go projects. Run the same required checks locally and in CI, see which check failed, and distinguish a failed test from a tool that never ran.
 
-This is the first working increment of a [Codex-first development lifecycle](intent.md). The current binary runs deterministic checks. Agent execution, independent acceptance decisions and merge authorization are [future work](ROADMAP.md).
+An optional [local workflow](docs/workflow.md) can run a bounded Codex implementation turn in a separate candidate directory, verify its changes and stop for review. [Independent checks](docs/independent-verification.md) compare committed Go CLI behavior against external examples. A separate [governance gate](docs/governance.md) verifies signed decisions and can fast-forward an explicitly authorized bare repository.
 
 **Use trusted code or a disposable, isolated worker.** Go tests can execute arbitrary code as your user. Read [SECURITY.md](SECURITY.md) before checking a third-party project.
 
 ## Build and install
 
-Use Linux, **Go 1.27** with `go` and `gofmt` on PATH, and writable build and module caches. CI pins Go 1.27.5. This repository also enables the race detector, which requires a supported architecture, cgo and a C compiler. No third-party Go modules or Codex login are needed.
+Use Linux, **Go 1.27** with `go` and `gofmt` on PATH, and writable build and module caches. CI pins Go 1.27.5. This repository also enables the race detector, which requires a supported architecture, cgo and a C compiler. The build uses pinned [wazero](go.mod) for capability-limited WebAssembly execution. Tests require Git. No Codex login is needed for verification or tests. Live implementation turns require a compatible Codex CLI.
 
 From the repository root, build the development binary and put it on PATH for this shell.
 
 ```sh
+go mod download
+go mod verify
 go build -trimpath -buildvcs=false -o bin/sdlc ./cmd/sdlc
 export PATH="$PWD/bin:$PATH"
 sdlc version
@@ -38,15 +40,48 @@ sdlc verify --ci > verification.json
 | `verify` | Run formatting, build, vet, uncached unit tests and any configured race check. Stop at the first non-pass and mark the rest skipped. |
 | `version` | Print the binary version and build toolchain. |
 
-All four take `--format text` (default) or `--format json` after the command. For example, `sdlc doctor --format json` emits one [schema v1](schemas/result-v1.json) object to stdout. Diagnostics go to stderr. `verify --ci` selects JSON and suppresses captured child text. Inspect the exit status even if the report looks valid.
+All commands take `--format text` (default) or `--format json` after the command. For example, `sdlc doctor --format json` emits one [schema v1](schemas/result-v1.json) object to stdout. Diagnostics go to stderr. `verify --ci` selects JSON and suppresses captured child text. Inspect the exit status even if the report looks valid.
 
 | Exit | Meaning |
 | --- | --- |
 | 0 | Command succeeded. For verification, every required check passed. |
-| 1 | Check violation, including a nonempty formatting list or a nonzero verification tool exit. |
-| 2 | Invalid usage, invalid or missing project inputs, or initialization conflict/error. |
-| 3 | Execution error, failed probe, unavailable tool, timeout or report write failure. |
-| 130 | Active check cancelled by interrupt or termination signal. |
+| 1 | Check violation, including a nonempty formatting list or a nonzero verification tool exit, or an exhausted workflow budget. |
+| 2 | Invalid usage, invalid or missing project inputs, initialization conflict, busy workflow or invalid workflow operation. |
+| 3 | Execution error, failed probe, unavailable tool, check timeout, blocked workflow or report write failure. |
+| 4 | Candidate checks passed and independent review is pending. |
+| 130 | Active check or workflow cancelled. |
+
+## Run a workflow
+
+Use an isolated Linux worker with Git, a trusted toolchain and a clean checkout. Commit the project configuration and a small, specific task in `intent.md` first. The existing suite must pass on that revision. For a different tracked task file use `plan --intent path`.
+
+```sh
+sdlc plan --id pricing-1 --max-attempts 2 --timeout 20m
+sdlc run --id pricing-1 --step
+sdlc status --id pricing-1 --format json
+```
+
+This stops after the baseline with `IMPLEMENTING` and zero attempts. To continue, provision a dedicated, restricted Codex installation for the worker. Set `CODEX_HOME` to its absolute, writable, preauthenticated directory. The runner uses a fresh `HOME` and does not forward API key variables. Never expose personal or privileged credentials to generated code. Review the [operating boundary](SECURITY.md) first.
+
+```sh
+sdlc resume --id pricing-1
+sdlc status --id pricing-1
+```
+
+`run` without `--step` proceeds directly from the baseline into Codex. A passing candidate stops at `AWAITING_APPROVAL` with exit 4. Inspect the candidate path and event history. No changes are applied to the checkout. `sdlc cancel --id pricing-1` stops unfinished work from another terminal. `status` and `cancel` return 0 when the requested operation succeeds.
+
+The default backend version is `0.172.0-alpha.2`. Local tests cover its command and event contract using a test double. A [live readiness check](docs/development-log/2026-12-13-phase-2.md) was blocked by HTTP 403. See [workflow limits and recovery](docs/workflow.md) and `sdlc plan --help` before using the adapter.
+
+## Check and review a candidate
+
+| Commands | Purpose |
+| --- | --- |
+| `generate`, `check` | [Generate black-box cases](docs/independent-verification.md) from an external specification and check original and candidate commits. Pure Go commands targeting WASI are supported. |
+| `architecture`, `risk` | Inspect module import boundaries and the actual changed files. |
+| `evidence`, `endorse`, `accept`, `merge` | [Collect and reproduce evidence](docs/governance.md), verify distinct authority signatures and optionally advance a protected local bare repository. Merge is disabled by default. |
+| `report`, `replay`, `audit`, `compare` | [Export OTLP traces and compare matched trials](docs/metrics.md) with costs, retries, quality thresholds and sampled review. |
+
+See `sdlc <command> --help` for options. Use absolute paths in private directories outside the checkout for external artifacts. A protected coordinator must independently select the binary, policy pins and keys. No remote CI settings or protected branches are configured by installing this tool.
 
 ## Try a passing and failing example
 
@@ -80,6 +115,7 @@ Go module fetching and workspace discovery are disabled during checks. Vendor de
 ```sh
 gofmt -l .                 # expect no output
 go mod tidy -diff
+go mod verify
 go build ./...
 go vet ./...
 go test -count=1 ./...
@@ -98,11 +134,13 @@ With Git and the Linux race-detector prerequisites installed, run the [downstrea
 ```sh
 go test -count=1 -v ./e2e/...
 go test -count=1 -v -run '^TestFreshRepositoryLifecycle$' ./e2e
+go test -count=1 -v -run '^TestWorkflow' ./e2e
+go test -count=1 -v -run '^Test(Gate|TrustedDecision|Experiment)' ./e2e
 ```
 
-The suite builds `sdlc` once, creates local Git repositories and Go modules from scratch, and exercises all four commands. It verifies the sample application, introduces a calculation error, checks the specific failure and verifies the repair in the same repository. Additional cases cover tool and policy failures, process cleanup and [worktree integrity](docs/verification.md#downstream-lifecycle). No installed `sdlc`, Git identity or remote repository is needed.
+The suite builds `sdlc` once, creates local Git repositories and Go modules from scratch, and exercises all 21 commands. It verifies the sample application, introduces a calculation error, checks the specific failure and verifies the repair in the same repository. Additional cases cover tool and policy failures, process cleanup and [worktree integrity](docs/verification.md#downstream-lifecycle). Workflow cases use a local Codex test double with real Git, Go checks and process interruptions. No installed `sdlc`, Git identity, live model or remote repository is needed.
 
-- [Phase 1 report](docs/development-log/phase-1-status.md) · [Requirements](.sdlc/requirements.json) · [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md)
+- [Phases 3–5 observations](docs/development-log/2026-12-13-gates.md) · [Phase 2 observations](docs/development-log/2026-12-13-phase-2.md) · [Phase 1 report](docs/development-log/phase-1-status.md) · [Requirements](.sdlc/requirements.json) · [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md)
 - [Architecture](docs/architecture.md) · [Decisions](docs/adr/) · [Threat model](docs/threat-model.md) · [Workflow](docs/workflow.md)
 - [Agent roles](docs/agent-roles.md) · [Metrics](docs/metrics.md) · [Research](docs/research.md) · [Development log](docs/development-log/)
 

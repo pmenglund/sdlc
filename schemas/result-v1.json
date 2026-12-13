@@ -3,43 +3,26 @@
   "title": "sdlc local result v1",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "schema_version",
-    "command",
-    "version",
-    "built_with",
-    "status"
-  ],
+  "required": ["schema_version", "command", "version", "built_with", "status"],
   "properties": {
-    "schema_version": {
-      "const": 1
-    },
-    "command": {
-      "type": "string"
-    },
-    "version": {
-      "type": "string",
-      "minLength": 1
-    },
-    "built_with": {
-      "type": "string"
-    },
-    "status": {
-      "enum": [
-        "passed",
-        "failed",
-        "error",
-        "cancelled"
-      ]
-    },
-    "message": {
-      "type": "string"
-    },
-    "timeout_seconds": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 3600
-    },
+    "schema_version": {"const": 1},
+    "command": {"type": "string"},
+    "version": {"type": "string", "minLength": 1},
+    "built_with": {"type": "string"},
+    "status": {"enum": ["passed", "failed", "error", "cancelled", "blocked", "pending"]},
+    "message": {"type": "string"},
+    "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 3600},
+    "checks": {"$ref": "#/$defs/checks"},
+    "workflow": {"$ref": "#/$defs/workflow"},
+    "risk": {"enum": ["R0", "R1", "R2", "R3"]},
+    "changes": {"type": "array", "items": {"$ref": "#/$defs/change"}, "maxItems": 20000, "minItems": 0},
+    "evidence": {"$ref": "#/$defs/evidence"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "metrics": {"$ref": "#/$defs/metrics"},
+    "audit": {"$ref": "#/$defs/audit"},
+    "comparison": {"$ref": "#/$defs/comparison"}
+  },
+  "$defs": {
     "checks": {
       "type": "array",
       "minItems": 1,
@@ -47,55 +30,227 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "name",
-          "status",
-          "duration_ms"
-        ],
+        "required": ["name", "status", "duration_ms"],
         "properties": {
-          "name": {
-            "enum": [
-              "go",
-              "gofmt",
-              "cgo",
-              "formatting",
-              "build",
-              "vet",
-              "unit",
-              "race"
-            ]
-          },
-          "status": {
-            "enum": [
-              "passed",
-              "failed",
-              "error",
-              "cancelled",
-              "skipped"
-            ]
-          },
-          "argv": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "string"
-            }
-          },
-          "exit_code": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "duration_ms": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "detail": {
-            "type": "string"
-          },
-          "output_truncated": {
-            "type": "boolean"
-          }
+          "name": {"enum": ["go", "gofmt", "cgo", "formatting", "build", "vet", "unit", "race"]},
+          "status": {"enum": ["passed", "failed", "error", "cancelled", "skipped"]},
+          "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "exit_code": {"type": "integer", "minimum": 0},
+          "duration_ms": {"type": "integer", "minimum": 0},
+          "detail": {"type": "string"},
+          "output_truncated": {"type": "boolean"}
         }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "project", "revision", "workspace", "source_digest", "original_candidate_digest", "created_at", "options", "policy", "state", "attempts", "candidate_digest", "events"],
+      "properties": {
+        "id": {"type": "string"},
+        "project": {"type": "string"},
+        "revision": {"type": "string"},
+        "workspace": {"type": "string"},
+        "source_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "original_candidate_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "created_at": {"type": "string", "format": "date-time"},
+        "options": {"$ref": "#/$defs/options"},
+        "policy": {"$ref": "#/$defs/policy"},
+        "state": {
+          "enum": ["INITIALIZED", "BASELINE_CHECK", "IMPLEMENTING", "VERIFYING", "REMEDIATING", "REVIEWING", "AWAITING_APPROVAL", "BLOCKED", "FAILED", "CANCELLED"]
+        },
+        "in_flight": {"type": "string"},
+        "attempts": {"type": "integer", "minimum": 0, "maximum": 10},
+        "candidate_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "reason": {"type": "string"},
+        "tokens": {"type": "integer", "minimum": 0},
+        "estimated_cost_usd": {"type": "number", "minimum": 0},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/event"}, "maxItems": 64},
+        "replay_of": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"},
+        "platform": {"type": "string", "minLength": 1},
+        "verifier_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "reasoning", "backend_version", "max_attempts", "max_history_events", "max_concurrent", "timeout_ns", "agent_timeout_ns", "max_workspace_bytes"],
+      "properties": {
+        "intent": {"type": "string"},
+        "model": {"type": "string"},
+        "reasoning": {"enum": ["low", "medium", "high", "xhigh"]},
+        "backend_version": {"type": "string"},
+        "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10},
+        "max_history_events": {"type": "integer", "minimum": 2, "maximum": 64},
+        "max_concurrent": {"type": "integer", "minimum": 1, "maximum": 32},
+        "timeout_ns": {"type": "integer", "minimum": 1, "maximum": 86400000000000},
+        "agent_timeout_ns": {"type": "integer", "minimum": 1, "maximum": 3600000000000},
+        "max_tokens": {"type": "integer", "minimum": 0},
+        "max_cost_usd": {"type": "number", "minimum": 0},
+        "usd_per_million": {"type": "number", "minimum": 0},
+        "max_workspace_bytes": {"type": "integer", "minimum": 1, "maximum": 1073741824},
+        "retry_reasoning": {"enum": ["medium", "high", "xhigh"]},
+        "suite": {"type": "string", "minLength": 1},
+        "suite_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "retry_model": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"},
+        "usd_per_hour": {"type": "number", "minimum": 0},
+        "sample_percent": {"type": "integer", "minimum": 0, "maximum": 100},
+        "quality_floor": {"type": "integer", "minimum": 1, "maximum": 100},
+        "environment": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "required", "timeout_seconds"],
+      "properties": {
+        "version": {"type": "integer", "const": 1},
+        "required": {"enum": [["formatting", "build", "vet", "unit"], ["formatting", "build", "vet", "unit", "race"]]},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 3600}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "kind"],
+      "properties": {
+        "at": {"type": "string", "format": "date-time"},
+        "kind": {"enum": ["start", "finish", "block", "cancel", "exhaust", "review", "retry"]},
+        "effect": {"type": "string"},
+        "reason": {"type": "string"},
+        "candidate_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "agent": {"$ref": "#/$defs/agent"},
+        "checks": {"$ref": "#/$defs/checks"},
+        "independent": {"$ref": "#/$defs/run"}
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "duration_ms"],
+      "properties": {
+        "status": {"enum": ["", "implemented", "blocked", "ambiguous", "verification_defect"]},
+        "failure": {"type": "string"},
+        "backend_version": {"type": "string"},
+        "exit_code": {"type": "integer", "minimum": 0},
+        "duration_ms": {"type": "integer", "minimum": 0},
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input_tokens", "output_tokens"],
+          "properties": {
+            "input_tokens": {"type": "integer", "minimum": 0},
+            "output_tokens": {"type": "integer", "minimum": 0},
+            "cached_input_tokens": {"type": "integer", "minimum": 0}
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "enum": ["thread.started", "turn.started", "turn.completed", "item.started", "item.updated", "item.completed", "item.declined", "error", "turn.failed"]
+          },
+          "maxItems": 512
+        },
+        "requested_model": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"},
+        "reasoning": {"enum": ["low", "medium", "high", "xhigh"]}
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "risk"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "risk": {"enum": ["R0", "R1", "R2", "R3"]},
+        "protected": {"type": "boolean"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_digest", "program_digest", "results", "requirements_passed"],
+      "properties": {
+        "source_digest": {"anyOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"enum": [""]}]},
+        "program_digest": {"anyOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"enum": [""]}]},
+        "results": {
+          "anyOf": [{"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["requirement", "test", "output_sha256", "passed"], "properties": {"requirement": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"}, "test": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"}, "output_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "passed": {"type": "boolean"}}}, "maxItems": 128, "minItems": 0}, {"type": "null"}]
+        },
+        "requirements_passed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "base", "revision", "suite_digest", "specification_digest", "verifier_digest", "go", "target", "total", "verified", "baseline", "candidate"],
+      "properties": {
+        "version": {"const": 1},
+        "base": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1},
+        "suite_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "specification_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "verifier_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "go": {"type": "string", "minLength": 1},
+        "target": {"const": "wasip1/wasm"},
+        "total": {"type": "integer", "minimum": 0},
+        "verified": {"type": "integer", "minimum": 0},
+        "baseline": {"$ref": "#/$defs/run"},
+        "candidate": {"$ref": "#/$defs/run"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state", "attempts", "retries", "accepted", "elapsed_ms", "execution_ms", "agent_ms", "checks_ms", "failed_checks", "execution_errors", "verified", "total", "sampled"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"},
+        "state": {"$ref": "#/$defs/workflow/properties/state"},
+        "replay_of": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"},
+        "attempts": {"type": "integer", "minimum": 0},
+        "retries": {"type": "integer", "minimum": 0},
+        "accepted": {"type": "integer", "minimum": 0, "maximum": 1},
+        "tokens": {"type": "integer", "minimum": 0},
+        "model_usd": {"type": "number", "minimum": 0},
+        "worker_usd": {"type": "number", "minimum": 0},
+        "execution_usd": {"type": "number", "minimum": 0},
+        "additional_usd": {"type": "number", "minimum": 0},
+        "cost_per_acceptance_usd": {"type": "number", "minimum": 0},
+        "tokens_per_verified_requirement": {"type": "number", "minimum": 0},
+        "elapsed_ms": {"type": "integer", "minimum": 0},
+        "execution_ms": {"type": "integer", "minimum": 0},
+        "agent_ms": {"type": "integer", "minimum": 0},
+        "checks_ms": {"type": "integer", "minimum": 0},
+        "failed_checks": {"type": "integer", "minimum": 0},
+        "execution_errors": {"type": "integer", "minimum": 0},
+        "verified": {"type": "integer", "minimum": 0},
+        "total": {"type": "integer", "minimum": 0},
+        "sampled": {"type": "boolean"}
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "candidate", "workflow", "verdict", "minutes", "agrees"],
+      "properties": {
+        "source": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "candidate": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "workflow": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"},
+        "verdict": {"enum": ["pass", "fail"]},
+        "minutes": {"type": "integer", "minimum": 1, "maximum": 1440},
+        "agrees": {"type": "boolean"}
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "trial", "quality_floor", "quality_met"],
+      "properties": {
+        "reference": {"$ref": "#/$defs/metrics"},
+        "trial": {"$ref": "#/$defs/metrics"},
+        "quality_floor": {"type": "integer", "minimum": 1, "maximum": 100},
+        "quality_met": {"type": "boolean"},
+        "execution_delta_usd": {"type": "number"},
+        "token_delta": {"type": "integer"},
+        "review": {"$ref": "#/$defs/audit"}
       }
     }
   }

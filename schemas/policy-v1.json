@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "External governance policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "project", "verifier_digest", "config_digest", "suite_digest", "ci", "public_keys", "architecture"],
+  "properties": {
+    "version": {"const": 1},
+    "project": {"type": "string", "minLength": 1},
+    "verifier_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "config_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "suite_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "workflow", "digest"],
+      "properties": {
+        "enabled": {"const": true},
+        "workflow": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "github": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "job", "steps"],
+          "properties": {
+            "repository": {"type": "string", "minLength": 1},
+            "job": {"type": "string", "minLength": 1},
+            "steps": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 64, "minItems": 1}
+          }
+        }
+      }
+    },
+    "public_keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ci"],
+      "properties": {
+        "ci": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "human": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "reviewer": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "adversarial": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "rules"],
+      "properties": {
+        "version": {"const": 1},
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["package"],
+            "properties": {
+              "package": {"type": "string", "minLength": 1},
+              "forbid_imports": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 128, "minItems": 0},
+              "allow_importers": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 128, "minItems": 0}
+            },
+            "anyOf": [{"required": ["forbid_imports"]}, {"required": ["allow_importers"]}]
+          },
+          "maxItems": 128,
+          "minItems": 0
+        }
+      }
+    },
+    "floors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["prefix", "risk"],
+        "properties": {"prefix": {"type": "string", "minLength": 1}, "risk": {"enum": ["R0", "R1", "R2", "R3"]}}
+      },
+      "maxItems": 128,
+      "minItems": 0
+    },
+    "auto_accept": {"type": "boolean"},
+    "isolated_root_tests": {"type": "boolean"},
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "bare_repository": {"type": "string", "minLength": 1},
+        "branch": {"type": "string", "minLength": 1}
+      },
+      "if": {"properties": {"enabled": {"const": true}}},
+      "then": {"required": ["bare_repository", "branch"]}
+    }
+  }
+}

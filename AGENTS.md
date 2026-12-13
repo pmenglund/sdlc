@@ -20,4 +20,6 @@ Prefer small internal packages, Go's standard library and direct composition. Ex
 4. On a trusted or isolated Linux checkout run the [verification commands](README.md#development). Explain unavailable checks. Root `./...` excludes nested fixture modules. Acceptance tests exercise them explicitly.
 5. Record results, remaining gaps, decisions and meaningful measurements in the development log. Update the registry, docs and changelog with changes to the contract. Report any unresolved risk for review.
 
+For changes to independent or approval checks, run `go test -count=1 -run '^Test(Gate|TrustedDecision|Experiment)' ./e2e` with synthetic keys and a disposable Git repository. Keep production keys and integration refs outside the development worker. The [governance guide](docs/governance.md) defines the external responsibilities.
+
 The runner enforces a subset of these invariants. Process ordering, authorship, review and authorization are currently human responsibilities. Candidate self-checks are supplementary. Never report independent acceptance based solely on them.

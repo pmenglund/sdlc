@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -19,11 +20,12 @@ const outputLimit = 16 << 10
 type capture struct {
 	buf       bytes.Buffer
 	truncated bool
+	limit     int
 }
 
 // Always drain the pipe. A short write would change the child's behavior.
 func (c *capture) Write(p []byte) (int, error) {
-	n := min(len(p), outputLimit-c.buf.Len())
+	n := min(len(p), c.limit-c.buf.Len())
 	c.truncated = c.truncated || n < len(p)
 	c.buf.Write(p[:n])
 	return len(p), nil
@@ -69,7 +71,24 @@ func environment(home string) []string {
 
 // Run returns ordinary nonzero exit codes as observations. Failure to execute,
 // including signal death and failure to drain pipes, is a separate error.
-func Run(ctx context.Context, dir, tool string, args ...string) (result Result, err error) {
+func Run(ctx context.Context, dir, tool string, args ...string) (Result, error) {
+	return RunWith(ctx, dir, tool, Options{}, args...)
+}
+
+type Options struct {
+	Input       string
+	StdoutLimit int
+	CodexHome   string
+	WASI        bool
+}
+
+func RunWith(ctx context.Context, dir, tool string, opts Options, args ...string) (result Result, err error) {
+	if opts.StdoutLimit == 0 {
+		opts.StdoutLimit = outputLimit
+	}
+	if opts.StdoutLimit < 0 || opts.StdoutLimit > 4<<20 || len(opts.Input) > 128<<10 {
+		return Result{}, errors.New("invalid command size limit")
+	}
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
@@ -99,14 +118,25 @@ func Run(ctx context.Context, dir, tool string, args ...string) (result Result, 
 	if err := os.WriteFile(filepath.Join(telemetry, "mode"), []byte("off\n"), 0600); err != nil {
 		return Result{}, fmt.Errorf("disable private Go telemetry: %w", err)
 	}
-	var stdout, stderr capture
+	stdout, stderr := capture{limit: opts.StdoutLimit}, capture{limit: outputLimit}
 	cmd.Dir, cmd.Env = dir, environment(home)
+	if opts.Input != "" {
+		cmd.Stdin = strings.NewReader(opts.Input)
+	}
+	if opts.CodexHome != "" {
+		if tool != "codex" || !filepath.IsAbs(opts.CodexHome) {
+			return Result{}, errors.New("invalid Codex home")
+		}
+		cmd.Env = append(cmd.Env, "CODEX_HOME="+opts.CodexHome)
+	}
 	if tool == "go" {
 		// Verification must work in a source snapshot without usable VCS
 		// metadata. A single main package would otherwise write its binary
 		// into the project, potentially replacing an existing executable.
 		flags := "GOFLAGS=-buildvcs=false"
-		if len(args) > 0 && args[0] == "build" {
+		if opts.WASI {
+			cmd.Env = append(cmd.Env, "GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0")
+		} else if len(args) > 0 && args[0] == "build" {
 			flags += " -o=" + os.DevNull
 		}
 		cmd.Env = append(cmd.Env, flags)

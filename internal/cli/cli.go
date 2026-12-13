@@ -15,7 +15,11 @@ import (
 	"time"
 
 	"github.com/pmenglund/sdlc/internal/config"
+	"github.com/pmenglund/sdlc/internal/governance"
+	"github.com/pmenglund/sdlc/internal/measurement"
+	"github.com/pmenglund/sdlc/internal/proof"
 	"github.com/pmenglund/sdlc/internal/verification"
+	"github.com/pmenglund/sdlc/internal/workflow"
 )
 
 const usage = `Usage: sdlc <command> [--format text|json]
@@ -24,6 +28,30 @@ const usage = `Usage: sdlc <command> [--format text|json]
   doctor      Check configuration, module root and tool availability
   verify      Run required Go checks (--ci selects JSON)
   version     Show the installed sdlc version
+  plan        Snapshot a committed Go project and task (--id NAME [--intent intent.md])
+  run         Start a plan (--id NAME [--step])
+  resume      Continue at a durable checkpoint (--id NAME [--step])
+  status      Show workflow state and history (--id NAME)
+  cancel      Stop an active or idle workflow (--id NAME)
+
+  generate    Generate an independent suite from an external specification
+  check       Check exact Git revisions against a pinned black-box suite
+
+  architecture  Check direct package imports against external rules
+  risk          Classify changes between two exact revisions
+
+  evidence    Collect independent observations under an external policy
+  endorse     Sign a reviewed evidence digest as an authorized issuer
+  accept      Check signed decisions and reproduce verification
+  merge       Authorized fast-forward of an approved bare repository
+
+  report      Measure workflow results and optionally export an OTLP trace
+  replay      Plan an experiment from an existing workflow
+  compare     Compare a completed replay with its original
+  audit       Record an independent review of a sampled workflow
+
+Workflow commands accept --state-dir /private/path. Use plan --help for limits.
+Run and resume can invoke Codex. Pending human review returns exit 4.
 
 Run from a Go module root. Verification executes code as your user.
 Use only trusted projects or an externally isolated worker.
@@ -34,18 +62,27 @@ const (
 	violation = 1
 	invalid   = 2
 	execution = 3
+	pending   = 4
 	cancelled = 130
 )
 
 type report struct {
-	SchemaVersion  int                   `json:"schema_version"`
-	Command        string                `json:"command"`
-	Version        string                `json:"version"`
-	GoVersion      string                `json:"built_with"`
-	Status         verification.Status   `json:"status"`
-	Message        string                `json:"message,omitempty"`
-	TimeoutSeconds int                   `json:"timeout_seconds,omitempty"`
-	Checks         []verification.Result `json:"checks,omitempty"`
+	Metrics        *measurement.Metrics    `json:"metrics,omitempty"`
+	Comparison     *measurement.Comparison `json:"comparison,omitempty"`
+	Audit          *measurement.Audit      `json:"audit,omitempty"`
+	Risk           string                  `json:"risk,omitempty"`
+	Changes        []governance.Change     `json:"changes,omitempty"`
+	Evidence       *proof.Evidence         `json:"evidence,omitempty"`
+	Digest         string                  `json:"digest,omitempty"`
+	SchemaVersion  int                     `json:"schema_version"`
+	Command        string                  `json:"command"`
+	Version        string                  `json:"version"`
+	GoVersion      string                  `json:"built_with"`
+	Status         verification.Status     `json:"status"`
+	Message        string                  `json:"message,omitempty"`
+	TimeoutSeconds int                     `json:"timeout_seconds,omitempty"`
+	Checks         []verification.Result   `json:"checks,omitempty"`
+	Workflow       *workflow.Snapshot      `json:"workflow,omitempty"`
 }
 
 func version() string {
@@ -73,9 +110,15 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	if r.Command == "verify" {
 		fs.BoolVar(&ci, "ci", false, "emit JSON")
 	}
+	var wf workflowFlags
+	wf.register(fs)
+	var gate gateFlags
+	gate.register(fs)
 	err := fs.Parse(args[1:])
 	if errors.Is(err, flag.ErrHelp) {
 		fmt.Fprint(out, usage)
+		fs.SetOutput(out)
+		fs.PrintDefaults()
 		return ok
 	}
 
@@ -90,7 +133,14 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	case ci && *format == "text":
 		r.Message = "--ci requires JSON output"
 	default:
-		code = r.execute(ctx)
+		if gate.enabled {
+			code = gate.execute(ctx, &r)
+		} else if wf.enabled {
+			wf.approval = gate.gate
+			code = wf.execute(ctx, &r)
+		} else {
+			code = r.execute(ctx)
+		}
 	}
 	r.diagnostics(diag, ci)
 	if code != ok && r.Message != "" {
@@ -174,6 +224,23 @@ func (r report) write(out io.Writer, machine bool) error {
 		return json.NewEncoder(out).Encode(r)
 	}
 	var text strings.Builder
+	if w := r.Workflow; w != nil {
+		fmt.Fprintf(&text, "%s  %s  attempts %d/%d\nRevision   %s\nCandidate  %s\n", w.ID, w.State, w.Attempts, w.Options.MaxAttempts, w.Revision, w.Workspace)
+		if w.InFlight != "" {
+			fmt.Fprintf(&text, "In flight  %s\n", w.InFlight)
+		}
+		for _, event := range w.Events {
+			if event.Agent != nil {
+				fmt.Fprintf(&text, "%-14s %s %s (%dms)\n", event.Effect, event.Agent.Status, event.Agent.Failure, event.Agent.DurationMS)
+			}
+			for _, c := range event.Checks {
+				fmt.Fprintf(&text, "%-14s %-12s %s\n", event.Effect, c.Name, c.Status)
+			}
+		}
+		if w.Reason != "" {
+			fmt.Fprintf(&text, "Reason     %s\n", w.Reason)
+		}
+	}
 	if r.Status == verification.Passed && r.Message != "" {
 		fmt.Fprintln(&text, r.Message)
 	}

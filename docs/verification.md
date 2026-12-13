@@ -18,7 +18,7 @@ Go 1.27 can start a background process that writes telemetry counters after the 
 
 Gofmt traverses the directory independently of package selection. The Go package pattern follows active build constraints and excludes nested modules, vendor contents and testdata. A package with no tests can still pass. Doctor checks for a regular module file and probes tools. It does not validate dependencies, run the compiler, guarantee race support or authenticate the binaries.
 
-Each command runs in its own Linux process group. A deadline or cancellation kills the group. Waiting for orphaned pipes is bounded by a one-second wait delay. Each stream retains at most 16 KiB while continuing to drain. Ordinary nonzero check exits are violations even if a tool reports an internal dependency problem. Failures to launch, signal death, failed doctor probes and timeouts are execution errors. Inspect diagnostics for the underlying cause. A skipped or incomplete result can never produce a pass.
+Each command runs in its own Linux process group. A deadline or cancellation kills the group. Waiting for orphaned pipes is bounded by a one-second wait delay. Each Go check stream retains at most 16 KiB while continuing to drain. Git snapshot commands allow up to 4 MiB of stdout and Codex execution allows 2 MiB of JSONL. Ordinary nonzero check exits are violations even if a tool reports an internal dependency problem. Failures to launch, signal death, failed doctor probes and timeouts are execution errors. Inspect diagnostics for the underlying cause. A skipped or incomplete result can never produce a pass.
 
 JSON records include the CLI version, Go version used to build it, effective timeout and individual outcomes. Check entries carry names, command vectors and observed exit codes when available, elapsed milliseconds and truncation indicators where relevant. Skips carry no command observation. Raw failed-tool diagnostics are quoted on stderr except in CI mode. Never publish unreviewed diagnostics. The [report schema](../schemas/result-v1.json) validates shape only. Local output has no authenticated source binding or authorization semantics.
 
@@ -63,8 +63,14 @@ The [test harness](../e2e/helpers_test.go) builds one executable per suite invoc
 
 These checks exercise controlled sample programs. The verifier cannot prevent arbitrary downstream tests from writing files or accessing resources available to their user.
 
-## Later acceptance gates
+## Workflow scenarios
+
+Run `go test -count=1 -run '^TestWorkflow' -v ./e2e`. The [workflow suite](../e2e/workflow_test.go) limits PATH to Git, Go, gofmt and a local Codex double. It counts dispatches across CLI processes, checks workspace exclusions, and makes both correct and incorrect proposals. Real Go checks must reject the wrong calculation. A passing candidate must end at `AWAITING_APPROVAL`. [Additional cases](../e2e/recovery_test.go) kill a running CLI, cancel a turn, advance Git HEAD, mutate snapshots, consume budgets and repair the failed candidate.
+
+Run `go test -race -count=1 ./internal/workflow ./internal/workspace ./internal/agent/...` for journal corruption, invalid transitions, slot contention, usage accounting, input boundaries and backend protocol handling. These tests cannot establish live model behavior, network isolation or authenticated evidence.
+
+## Independent acceptance gates
 
 For a bug fix, run the protected test on the original revision first. Confirm the expected assertion and then require a pass on the candidate. For a feature, demonstrate that missing behavior is detected where practical. For refactoring, require equivalent behavior on both revisions. Record impossible baselines with a reason and a separately approved exception. Compilation failures and broken environments cannot demonstrate behavioral detection.
 
-The [roadmap](../ROADMAP.md) reserves tests for forbidden imports, missing requirement evidence, false agent success, invalid transitions, exhausted budgets, safe crash recovery, wrong revisions, weakened policies or protected tests, tampering, disabled CI and actual credential isolation. A trusted executor must establish each result from observed effects and bind it to the exact source, suite, policy and tools. Fail closed on mismatches or missing prerequisites. Preserve protected evidence for replay and inspect residual risk before authorizing acceptance.
+The [independent suite](independent-verification.md), [governance controls](governance.md) and [local record](development-log/2026-12-13-gates.md) cover these checks for pure Go commands and controlled projects. The current baseline policy blocks unavailable observations. No automatic exemption is supported. A trusted executor must establish each result from observed effects and bind it to the exact source, suite, policy and tools. Fail closed on mismatches or missing prerequisites. Preserve protected evidence for replay and inspect residual risk before authorizing acceptance.

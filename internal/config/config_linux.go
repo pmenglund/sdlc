@@ -38,17 +38,22 @@ func parse(b []byte) (Config, error) {
 		// Avoid echoing potentially sensitive or terminal-controlled input.
 		return Config{}, errors.New("invalid JSON, duplicate or unknown field, or incorrect field type")
 	}
+	return c, c.Validate()
+}
+
+// Validate applies the same policy floor to new and persisted configurations.
+func (c Config) Validate() error {
 	if c.Version != 1 {
-		return Config{}, errors.New("version must be 1")
+		return errors.New("version must be 1")
 	}
 	if c.TimeoutSeconds < 1 || c.TimeoutSeconds > 3600 {
-		return Config{}, errors.New("timeout_seconds must be an integer from 1 to 3600")
+		return errors.New("timeout_seconds must be an integer from 1 to 3600")
 	}
 	core := defaults().Required
 	if !slices.Equal(c.Required, core) && !slices.Equal(c.Required, append(core, "race")) {
-		return Config{}, errors.New("required must contain formatting, build, vet, unit in order, optionally followed by race")
+		return errors.New("required must contain formatting, build, vet, unit in order, optionally followed by race")
 	}
-	return c, nil
+	return nil
 }
 
 // Pin the directory while opening its child. Never follow either policy link.

@@ -26,7 +26,33 @@ Work from the root of a single Go module on Linux. Never infer success from an a
 | P1-007 | Minimize inherited environment, avoid shell evaluation and expose the local trust assumptions. |
 | P1-008 | Demonstrate the full CLI lifecycle in a fresh Git repository. Detect a defect, accept the repaired behavior on recheck and preserve the downstream worktree. |
 
-## Constraints on later phases
+## Phase 2 contract
+
+The local workflow takes an operator-supplied task, policy and existing tests. It checks the original project before dispatch. Human review remains mandatory.
+
+| ID | Observable behavior |
+| --- | --- |
+| P2-001 | Persist and replay guarded transitions. Reject corrupt history, duplicate writers, skipped checks and acceptance by declaration. |
+| P2-002 | Bind a clean Git revision to private source and candidate copies. Restore original tests for verification. Block changes to recorded inputs. |
+| P2-003 | Run fresh Codex implementation turns through a narrow interface. Check the version, parse bounded structured events and distinguish denial, ambiguity, suspect tests and execution failures. |
+| P2-004 | Cancel active or idle work and resume only from completed checkpoints. Never repeat an uncertain or completed operation automatically. |
+| P2-005 | Bound time, retries, parallel work, snapshots and history. Account for optional usage and cost. Permit higher reasoning effort only after a failed candidate check. |
+| P2-006 | Exercise a complete CLI workflow in a fresh repository. Verify baseline, wrong, unchanged and repaired candidates, leaving the original project intact and a passing candidate pending review. |
+
+## Verification and governance contract
+
+| ID | Observable behavior |
+| --- | --- |
+| P3-001 | Generate bounded independent CLI cases from external examples with unique requirement IDs, criteria, source and risk. Reject missing tests. |
+| P3-002 | Verify exact original and candidate Git trees against the same pinned suite. Distinguish wrong output from missing execution. Record reproducible evidence. |
+| P3-003 | Recheck the independent suite in workflows. Block a modified suite and keep its expectations outside agent instructions. |
+| P4-001 | Enforce direct module import boundaries and classify actual changes. Apply external risk floors without reducing built-in scrutiny. |
+| P4-002 | Require pinned controls and the exact verifier, signed CI and risk-specific approvals. Reproduce evidence before acceptance or an explicitly enabled atomic fast-forward. |
+| P4-003 | Deny guest access to host credentials and protected files. Fail closed on disabled CI, skipped steps and mismatched job identities. |
+| P5-001 | Report failed attempts, measured durations, usage and estimates. Export bounded OTLP traces and leave unavailable cost denominators unknown. |
+| P5-002 | Stage matched replays with explicit model and effort settings, compare results against a prior quality threshold and record sampled review outcomes. |
+
+## Release constraints
 
 A durable workflow must establish independent criteria before substantive implementation. A regression must fail on the original source for the intended behavior. Compare refactors to an unchanged baseline. Record impossible baselines and require an authorized exception. Protect tests, policy, evidence and credentials with separate identities. Enforce transitions, bounded retries, cancellation and recovery outside agents. Escalate model effort only after a classified implementation failure. Never use escalation to overcome an authorization decision.
 
@@ -34,4 +60,4 @@ Architectural rules should express exact package boundaries, approved importers 
 
 ## Scope limits
 
-This is a focused engineering tool for Go projects. CI remains responsible for scheduling and isolation. Model training, an IDE, distributed workflow infrastructure, general agent hosting, a comprehensive vulnerability scanner and formal proof are out of scope. Humans retain responsibility for ambiguity, exceptions, sensitive changes and residual risk. Phase 1 offers local verification only. See [milestones](ROADMAP.md).
+This is a focused engineering tool for Go projects. CI remains responsible for scheduling and isolation. Model training, an IDE, distributed workflow infrastructure, general agent hosting, a comprehensive vulnerability scanner and formal proof are out of scope. Humans retain responsibility for ambiguity, exceptions, sensitive changes and residual risk. Local orchestration and independently operated acceptance have distinct authority. The project has no trusted release yet. See [milestones](ROADMAP.md).

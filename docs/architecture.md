@@ -1,29 +1,42 @@
 # Architecture
 
-A project owns `intent.md` (behavior), `AGENTS.md` (guidance), and `.sdlc/` (local configuration and requirement records). The installed Go binary owns its minimum check set. An independent authority must eventually own the acceptance suite, policy floor, approvals and published evidence.
+A project owns `intent.md` (behavior), `AGENTS.md` (guidance), and `.sdlc/` (local configuration and requirement records). The installed Go binary owns its minimum check set. An independent authority must own the acceptance suite, policy floor, approvals and published evidence.
 
-## One invocation today
+## Execution paths
 
 ```text
 cmd/sdlc  -- signals, exit
     internal/cli  -- parse, dispatch and render
+        internal/workflow      -- plan, lock, journal, dispatch, verify and stop
+            internal/workspace -- Git snapshots, digest and check assembly
+            internal/agent     -- execution interface, implemented by agent/codex
+        internal/proof         -- generated examples, WASI guests and observations
+        internal/governance    -- risk, import rules, signatures, CI and ref update
+        internal/measurement   -- matched trials, audits and OTLP traces
+        internal/artifact      -- external JSON inputs and exclusive publication
         internal/config        -- initialize and validate local inputs
         internal/verification  -- ordered checks, per-check timeouts and verdicts
             internal/runner    -- argv, environment, bounded pipes and process groups
 ```
 
-The CLI validates inputs before executing tools. Check implementations receive a context, workspace and command execution dependency. Only the verifier interprets observed command results. Reporting cannot change a failing result into a passing one. JSON and human renderings describe the same run. No service, persistent workflow, external module or model call is required.
+The CLI validates inputs before executing tools. Check implementations receive a context, workspace and command execution dependency. Only the verifier interprets observed command results. Reporting cannot change a failing result into a passing one. JSON and human renderings describe the same run. Standalone verification needs no model, service or persistent workflow. The compiled tool includes wazero for independent checks.
 
 Use a separate checkout per invocation. The working tree is live, and tests can change it. The process runner controls normal children on Linux. An external worker must control identity, network, filesystem, quotas and writable output. [Security assumptions](threat-model.md) determine where results are useful.
 
-## Later boundaries
+## Workflow boundary
 
-The workflow owns persisted state and guarded transitions. Its execution dependency will accept a context plus task/workflow IDs, role instructions, approved artifacts, workspace, source revision, model, effort, grants and budgets. It will return execution and exit status, typed output, artifact and event references, duration, classified errors and optional measured usage and cost. A backend adapter translates these types to the pinned Codex interface. No workflow state depends on terminal text. A reported success remains a proposal.
+The workflow owns persisted state and guarded transitions. Its execution dependency accepts a context plus task/workflow IDs, role instructions, approved artifacts, workspace, source revision, model, effort, grants and budgets. It returns execution and exit status, typed output, normalized event kinds, duration, classified errors and optional usage. The engine identifies the candidate by its path and digest and estimates cost from an operator price. A backend adapter translates these types to the pinned Codex interface. No workflow state depends on terminal text. A reported success remains a proposal.
 
-A separate verifier will bind the original and candidate revisions, acceptance suite, approved policy, executor identity and tools to observed evidence. A policy evaluator will take the maximum of trusted risk floors and project additions. External approval and repository protections retain the final decision.
+The local engine uses a single bounded JSON history per workflow. A lock, atomic replacement and replay avoid a database dependency while keeping completed steps recoverable. This trades scalable querying and concurrent writers for a small, inspectable record. See [workflow recovery](workflow.md#recovery).
 
-## Dependency policy design for Phase 4
+## Trusted coordinator and measurement
+
+`internal/proof` turns a separate specification into test vectors, builds committed Go programs and runs fresh WASI guests. `internal/artifact` bounds reads and publishes new files exclusively. `internal/governance` measures commits under externally pinned rules, verifies Ed25519 role signatures, reproduces the statement and optionally checks live GitHub Actions results. Only an explicitly authorized integration command may change the approved bare ref.
+
+`internal/measurement` projects journal observations, exports traces and compares matched replays. Its outputs never confer approval. [ADR 0004](adr/0004-protected-execution.md) records the isolation and authority decisions.
+
+## Dependency policy
 
 Use direct imports from `go list -deps -json ./...` for a declared build context. Resolve module-relative patterns against the selected module path. A literal matches exactly. A terminal `/...` matches the package itself and slash-delimited descendants. Thus `internal/domain/...` includes `internal/domain/order` and excludes `internal/domainx`. Reject absolute filesystem paths, traversal, empty segments and other wildcards. Denials take precedence over allowances. Missing package data must block evaluation.
 
-Test the above boundary cases, forbidden domain-to-infrastructure and application-to-CLI imports, importer allowlists and new modules requiring approval. Specify test imports, transitive rules, platform tags and API compatibility separately before enabling enforcement. Package edges cannot assess cohesion, resource ownership or unnecessary abstractions. Request architectural review for those issues.
+Test the above boundary cases, forbidden domain-to-infrastructure and application-to-CLI imports, importer allowlists and new modules requiring approval. Internal and external test imports are included. Other build contexts, transitive rules and API compatibility require separate checks. Package edges cannot assess cohesion, resource ownership or unnecessary abstractions. Request architectural review for those issues.
