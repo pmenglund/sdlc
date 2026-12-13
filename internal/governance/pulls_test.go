@@ -164,7 +164,10 @@ func TestPullLifecycle(t *testing.T) {
 
 func TestPullRequiresBoundDecision(t *testing.T) {
 	t.Setenv("SDLC_GITHUB_TOKEN", "synthetic")
-	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Chmod(dir, 0700); err != nil {
 		t.Fatal(err)
 	}

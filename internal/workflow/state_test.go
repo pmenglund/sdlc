@@ -71,7 +71,11 @@ func TestTransitionGuards(t *testing.T) {
 }
 
 func TestPersistence(t *testing.T) {
-	root, project := t.TempDir(), t.TempDir()
+	project := t.TempDir()
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Chmod(root, 0700); err != nil {
 		t.Fatal(err)
 	}

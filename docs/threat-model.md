@@ -1,6 +1,6 @@
 # Threat model
 
-The candidate, agents, tests, project configuration, dependencies and tool output can be mistaken or malicious. The operator supplies a trusted Linux host, binary, PATH, cache, checkout and time limits for local use. For untrusted input the host must provide a disposable isolation boundary. There is currently no trusted acceptance service.
+The candidate, agents, tests, project configuration, dependencies and tool output can be mistaken or malicious. The operator supplies a trusted Linux or macOS host, binary, PATH, cache, checkout and time limits for local verification. Workflows and governance require Linux. For untrusted input the host must provide a disposable isolation boundary. There is currently no trusted acceptance service.
 
 | Boundary and failure | Present defense | Residual risk and required control |
 | --- | --- | --- |

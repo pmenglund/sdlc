@@ -1,4 +1,4 @@
-//go:build linux
+//go:build darwin || linux
 
 package e2e_test
 
@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -18,7 +19,11 @@ func TestGoTelemetryIsolation(t *testing.T) {
 
 	// Keep writes made during fixture setup separate from the operator's home.
 	p.home, p.tmp = t.TempDir(), t.TempDir()
-	dir := filepath.Join(p.home, ".config", "go", "telemetry")
+	config := filepath.Join(p.home, ".config")
+	if runtime.GOOS == "darwin" {
+		config = filepath.Join(p.home, "Library", "Application Support")
+	}
+	dir := filepath.Join(config, "go", "telemetry")
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		t.Fatal(err)
 	}

@@ -21,7 +21,9 @@ cmd/sdlc  -- signals, exit
 
 The CLI validates inputs before executing tools. Check implementations receive a context, workspace and command execution dependency. Only the verifier interprets observed command results. Reporting cannot change a failing result into a passing one. JSON and human renderings describe the same run. Standalone verification needs no model, service or persistent workflow. The compiled tool includes wazero for independent checks.
 
-Use a separate checkout per invocation. The working tree is live, and tests can change it. The process runner controls normal children on Linux. An external worker must control identity, network, filesystem, quotas and writable output. [Security assumptions](threat-model.md) determine where results are useful.
+Use a separate checkout per invocation. The working tree is live, and tests can change it. The process runner controls normal children on Linux and macOS. An external worker must control identity, network, filesystem, quotas and writable output. [Security assumptions](threat-model.md) determine where results are useful.
+
+The macOS CLI exposes local module validation only. It rejects worker, workflow and governance commands before dispatch. Linux workflows and independent evidence use `/proc/self/exe` to identify the running verifier. Candidate export also requires an exclusive Linux rename.
 
 ## Workflow boundary
 

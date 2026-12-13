@@ -1,4 +1,4 @@
-//go:build linux
+//go:build darwin || linux
 
 package e2e_test
 

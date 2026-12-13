@@ -13,7 +13,7 @@ Agents propose code, tests and evidence. Deterministic software evaluates the ob
 
 ## Phase 1 contract
 
-Work from the root of a single Go module on Linux. Never infer success from an agent message, a test name, code coverage or an absent result. See the [registry](.sdlc/requirements.json) for measurable criteria.
+Work from the root of a single Go module on Linux or macOS. Never infer success from an agent message, a test name, code coverage or an absent result. See the [registry](.sdlc/requirements.json) for measurable criteria.
 
 | ID | Observable behavior |
 | --- | --- |
@@ -25,6 +25,7 @@ Work from the root of a single Go module on Linux. Never infer success from an a
 | P1-006 | Publish a versioned binary, consistent exit codes, human output and a machine-readable result separate from diagnostics. |
 | P1-007 | Minimize inherited environment, avoid shell evaluation and expose the local trust assumptions. |
 | P1-008 | Demonstrate the full CLI lifecycle in a fresh Git repository. Detect a defect, accept the repaired behavior on recheck and preserve the downstream worktree. |
+| P1-009 | Run native setup, preflight and verification on macOS and Linux. Preserve check order, file safety, cancellation, temporary home isolation and the CLI result contract on each host. |
 
 ## Phase 2 contract
 

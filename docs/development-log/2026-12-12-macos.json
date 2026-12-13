@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-12",
+  "requirement": "P1-009",
+  "baseline": "9cec2cb6aa4f489ca8609a637bc62be519a87e38",
+  "baseline_standard_linux_arm64": "passed",
+  "baseline_darwin_arm64": "unavailable_build_constraints",
+  "black_box": {
+    "shared_checkout_and_host": true,
+    "separate_test_author": true,
+    "aggregate_sha256": "9d9952eeb2ae234431398ca648f9dc43a94a32dfe0694cad89c81b5c553140d6",
+    "digest_command": "shasum -a 256 acceptance/*.go e2e/{cancellation,failures,helpers,integrity,lifecycle,onboard,phase7_contract,telemetry}_test.go | shasum -a 256"
+  },
+  "test_count_method": "go test -json pass events with a Test field, including parent tests and subtests",
+  "hosts": [
+    {
+      "platform": "darwin/arm64",
+      "go": "go1.27.1",
+      "compiler": "Apple clang 21.0.0",
+      "standard": { "passed": 134, "failed": 0, "skipped": 0, "e2e_seconds": 53.764 },
+      "race": { "passed": 135, "failed": 0, "skipped": 0, "e2e_seconds": 49.714 },
+      "doctor": "passed",
+      "verify_ci_passed_ms": { "formatting": 19, "build": 737, "vet": 162, "unit": 50599, "race": 51144 }
+    },
+    {
+      "platform": "linux/arm64",
+      "go": "go1.27.5",
+      "image": "golang@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f",
+      "standard": { "passed": 191, "failed": 0, "skipped": 0, "e2e_seconds": 57.970 },
+      "race": { "passed": 192, "failed": 0, "skipped": 0, "e2e_seconds": 52.475 },
+      "governance_and_experiment_seconds": 23.102,
+      "development_replay": {
+        "base": "bd46f8fdeb45613130c69634162fc579e58f2a43",
+        "attempts": 1,
+        "outcome": "pending",
+        "export_matches_inputs": true,
+        "elapsed_ms": 202612
+      },
+      "previous_verifier": {
+        "sha256": "2cc69dba82bf67db764a87283ba9540a9f9b3c4de8994fac5eee0ec26a21c779",
+        "doctor": "passed",
+        "architecture": "passed",
+        "verify_ci_passed_ms": { "formatting": 11, "build": 439, "vet": 227, "unit": 48250, "race": 48955 }
+      },
+      "doctor": "passed",
+      "verify_ci_passed_ms": { "formatting": 11, "build": 291, "vet": 149, "unit": 51410, "race": 50923 }
+    }
+  ],
+  "cross_build_only": ["darwin/amd64", "linux/amd64"],
+  "independent_approval": false
+}

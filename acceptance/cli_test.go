@@ -1,4 +1,4 @@
-//go:build linux
+//go:build darwin || linux
 
 // Package acceptance_test verifies only the published executable contract.
 package acceptance_test

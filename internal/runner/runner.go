@@ -1,3 +1,5 @@
+//go:build darwin || linux
+
 // Package runner executes trusted tools with bounded output. Process groups and
 // environment filtering do not sandbox code running with the caller's identity.
 package runner
@@ -10,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -111,9 +114,13 @@ func RunWith(ctx context.Context, dir, tool string, opts Options, args ...string
 		}
 	}()
 	// Go 1.27 can launch a detached telemetry process that recreates HOME
-	// after cleanup. GOTELEMETRY is read-only, so seed the Linux mode file
-	// in this disposable home before the first tool (even go version) starts.
-	telemetry := filepath.Join(home, ".config", "go", "telemetry")
+	// after cleanup. Seed the child's os.UserConfigDir before the first tool
+	// starts. The parent process may use a different HOME or XDG_CONFIG_HOME.
+	configDir := filepath.Join(home, ".config")
+	if runtime.GOOS == "darwin" {
+		configDir = filepath.Join(home, "Library", "Application Support")
+	}
+	telemetry := filepath.Join(configDir, "go", "telemetry")
 	if err := os.MkdirAll(telemetry, 0700); err != nil {
 		return Result{}, fmt.Errorf("prepare private Go settings: %w", err)
 	}

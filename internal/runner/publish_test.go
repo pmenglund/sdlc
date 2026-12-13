@@ -30,7 +30,11 @@ func TestBranchPublication(t *testing.T) {
 	local("init", "-q")
 	local("commit", "--allow-empty", "-m", "base")
 	first := local("rev-parse", "HEAD")
-	if err := os.Symlink(real, filepath.Join(tools, "real")); err != nil {
+	// Apple's developer tool shims locate Git by the executable's basename.
+	if err := os.Mkdir(filepath.Join(tools, "real"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(real, filepath.Join(tools, "real", "git")); err != nil {
 		t.Fatal(err)
 	}
 	// Only the destination is substituted. Real Git applies the lease and
@@ -42,14 +46,14 @@ path=$(dirname "$0")
 case "$1" in
   init|fetch)
     [ -z "${GIT_CONFIG_VALUE_0-}" ]
-    exec "$path/real" "$@" ;;
+    exec "$path/real/git" "$@" ;;
   push)
     [ "$3" = https://github.com/fixture/project.git ]
     [ "$2" = --force-with-lease=refs/heads/sdlc/task: ]
     [ -n "$GIT_CONFIG_VALUE_0" ]
     [ "$GIT_CONFIG_VALUE_1" = false ]
     [ "$#" -eq 4 ]
-    exec "$path/real" push "$2" "$path/remote.git" "$4" ;;
+    exec "$path/real/git" push "$2" "$path/remote.git" "$4" ;;
   *) exit 1 ;;
 esac
 `

@@ -6,11 +6,21 @@ import (
 	"testing"
 )
 
-func TestProtectedFile(t *testing.T) {
-	dir := t.TempDir()
+// macOS often puts TMPDIR under /var, a link to /private/var.
+func privateTempDir(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Chmod(dir, 0700); err != nil {
 		t.Fatal(err)
 	}
+	return dir
+}
+
+func TestProtectedFile(t *testing.T) {
+	dir := privateTempDir(t)
 	file := filepath.Join(dir, "suite")
 	type data struct {
 		Value string `json:"value"`
@@ -33,6 +43,13 @@ func TestProtectedFile(t *testing.T) {
 	if _, err := Read(link); err == nil {
 		t.Fatal("accepted a symlink")
 	}
+	alias := filepath.Join(privateTempDir(t), "alias")
+	if err := os.Symlink(dir, alias); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Read(filepath.Join(alias, "suite")); err == nil {
+		t.Fatal("accepted a linked parent directory")
+	}
 	for _, raw := range []string{`{"value":"A","value":"B"}`, `{"VALUE":"A"}`, `{"value":"original","allow":true}`} {
 		if err := os.WriteFile(file, []byte(raw), 0600); err != nil {
 			t.Fatal(err)
@@ -50,10 +67,7 @@ func TestProtectedFile(t *testing.T) {
 }
 
 func TestPrivateKey(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.Chmod(dir, 0700); err != nil {
-		t.Fatal(err)
-	}
+	dir := privateTempDir(t)
 	path := filepath.Join(dir, "key")
 	if err := os.WriteFile(path, []byte("synthetic"), 0600); err != nil {
 		t.Fatal(err)

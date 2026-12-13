@@ -1,4 +1,4 @@
-//go:build linux
+//go:build darwin || linux
 
 // Package e2e_test exercises sdlc from a downstream user's working directory.
 // Only the executable's public interface crosses the process boundary.
@@ -81,8 +81,13 @@ func newProject(t *testing.T) project {
 		}
 		cache = filepath.Join(base, "go-build")
 	}
+	// Git reports the physical path even when TMPDIR uses macOS's /var link.
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	p := project{
-		root:  filepath.Join(t.TempDir(), "new checkout"),
+		root:  filepath.Join(base, "new checkout"),
 		home:  t.TempDir(),
 		tmp:   t.TempDir(),
 		cache: cache,

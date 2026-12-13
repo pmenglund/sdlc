@@ -23,15 +23,18 @@ import (
 	"github.com/pmenglund/sdlc/internal/workflow"
 )
 
-const usage = `Usage: sdlc <command> [--format text|json]
+const validationUsage = `Usage: sdlc <command> [--format text|json]
 
   onboard     Confirm project setup and check tools (--yes for automation)
-  worker      Verify a clean commit in offline Docker (--image sha256:...)
-  inspect     Summarize a workflow and suggest the next action (--id NAME)
   init        Create .sdlc/config.json without overwriting
   doctor      Check configuration, module root and tool availability
   verify      Run required Go checks (--ci selects JSON)
   version     Show the installed sdlc version
+`
+
+const linuxUsage = `
+  worker      Verify a clean commit in offline Docker (--image sha256:...)
+  inspect     Summarize a workflow and suggest the next action (--id NAME)
   plan        Snapshot a committed Go project and task (--id NAME [--intent intent.md])
   run         Start a plan (--id NAME [--step])
   resume      Continue at a durable checkpoint (--id NAME [--step])
@@ -63,10 +66,18 @@ const usage = `Usage: sdlc <command> [--format text|json]
 
 Workflow commands accept --state-dir /private/path. Use plan --help for limits.
 Run and resume can invoke Codex. Pending human review returns exit 4.
+`
 
+func usage() string {
+	commands := validationUsage
+	if runtime.GOOS == "linux" {
+		commands += linuxUsage
+	}
+	return commands + `
 Run from a Go module root. Verification executes code as your user.
 Use only trusted projects or an externally isolated worker.
 `
+}
 
 const (
 	ok        = 0
@@ -113,12 +124,12 @@ func version() string {
 
 func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprint(diag, usage)
+		fmt.Fprint(diag, usage())
 		return invalid
 	}
 	switch args[0] {
 	case "help", "--help", "-h":
-		fmt.Fprint(out, usage)
+		fmt.Fprint(out, usage())
 		return ok
 	}
 	r := report{SchemaVersion: 1, Command: args[0], Version: version(), GoVersion: runtime.Version(), Status: verification.Error}
@@ -141,9 +152,10 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	wf.register(fs)
 	var gate gateFlags
 	gate.register(fs)
+	unsupported := runtime.GOOS != "linux" && (wf.enabled || gate.enabled || r.Command == "worker")
 	err := fs.Parse(args[1:])
-	if errors.Is(err, flag.ErrHelp) {
-		fmt.Fprint(out, usage)
+	if errors.Is(err, flag.ErrHelp) && !unsupported {
+		fmt.Fprint(out, usage())
 		fs.SetOutput(out)
 		fs.PrintDefaults()
 		return ok
@@ -151,6 +163,8 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 
 	code := invalid
 	switch {
+	case unsupported:
+		r.Message = r.Command + " requires Linux. Use sdlc verify for local validation."
 	case err != nil:
 		r.Message = err.Error()
 	case fs.NArg() != 0:

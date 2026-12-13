@@ -2,6 +2,7 @@
 
 ## Unreleased · 0.1.0-dev
 
+- Support native macOS builds of `sdlc` for `onboard`, `init`, `doctor`, `verify` (including `--ci` and configured race checks) and `version`. Workflow, worker, governance and release operations remain Linux-only.
 - Bootstrap the Go module, Phase 1 behavioral registry, architecture decisions, threat model and baseline CI.
 - Introduce `init`, `doctor`, `verify` and `version` for Linux, strict configuration and schema-versioned local check results.
 - Add independent black-box cases, two standalone pricing modules and an intentionally racy counter.

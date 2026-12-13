@@ -2,6 +2,8 @@
 
 ## What a local pass establishes
 
+Run `sdlc onboard`, `init`, `doctor`, `verify` and `version` from a source build on Linux or macOS. Each verification uses the host's native Go build constraints. A pass on one host leaves code selected only on the other host untested. The Linux-only workflow, independent verification and approval commands require a separate Linux environment.
+
 The caller supplied a readable policy and a regular root `go.mod`. The fixed checks completed in sequence and each returned a passing observation. The project can request an extra race check. It cannot use this configuration to remove a core check or run an arbitrary command.
 
 | Check | Arguments | Pass condition |
@@ -14,11 +16,11 @@ The caller supplied a readable policy and a regular root `go.mod`. The fixed che
 
 The runner passes literal arguments. It supplies fixed `GOFLAGS=-buildvcs=false` for Go commands, adding `-o=/dev/null` only for build to avoid replacing an executable in a single-command project. It selects the local toolchain, disables Go environment files, workspaces, module downloads and VCS fetching, and provides a temporary home and temp directory. PATH and absolute build/module cache paths come from the operator. Go may use its compilation cache.
 
-Go 1.27 can start a background process that writes telemetry counters after the main tool exits. The runner sets the Linux telemetry mode to `off` in each temporary home before starting a tool. The operator's settings remain unchanged. Recheck the mode with the downstream test on each Go upgrade because the location and format of that file belong to the toolchain.
+Go 1.27 can start a background process that writes telemetry counters after the main tool exits. Before starting a tool the runner writes `off` to `.config/go/telemetry/mode` on Linux or `Library/Application Support/go/telemetry/mode` on macOS, relative to the temporary home. The operator's settings remain unchanged. Recheck the mode with the downstream test on each Go upgrade because the location and format of that file belong to the toolchain.
 
 Gofmt traverses the directory independently of package selection. The Go package pattern follows active build constraints and excludes nested modules, vendor contents and testdata. A package with no tests can still pass. Doctor checks for a regular module file and probes tools. It does not validate dependencies, run the compiler, guarantee race support or authenticate the binaries.
 
-Each command runs in its own Linux process group. A deadline or cancellation kills the group. Waiting for orphaned pipes is bounded by a one-second wait delay. Each Go check stream retains at most 16 KiB while continuing to drain. Git snapshot commands allow up to 4 MiB of stdout and Codex execution allows 2 MiB of JSONL. Ordinary nonzero check exits are violations even if a tool reports an internal dependency problem. Failures to launch, signal death, failed doctor probes and timeouts are execution errors. Inspect diagnostics for the underlying cause. A skipped or incomplete result can never produce a pass.
+Each command runs in its own process group. A deadline or cancellation kills the group. Waiting for orphaned pipes is bounded by a one-second wait delay. Each Go check stream retains at most 16 KiB while continuing to drain. Git snapshot commands allow up to 4 MiB of stdout and Codex execution allows 2 MiB of JSONL. Ordinary nonzero check exits are violations even if a tool reports an internal dependency problem. Failures to launch, signal death, failed doctor probes and timeouts are execution errors. Inspect diagnostics for the underlying cause. A skipped or incomplete result can never produce a pass.
 
 JSON records include the CLI version, Go version used to build it, effective timeout and individual outcomes. Check entries carry names, command vectors and observed exit codes when available, elapsed milliseconds and truncation indicators where relevant. Skips carry no command observation. Raw failed-tool diagnostics are quoted on stderr except in CI mode. Never publish unreviewed diagnostics. The [report schema](../schemas/result-v1.json) validates shape only. Local output has no authenticated source binding or authorization semantics.
 
@@ -49,12 +51,13 @@ The [registry](../.sdlc/requirements.json) maps IDs to criteria and test referen
 
 ## Downstream lifecycle
 
-Run `go test -count=1 -v ./e2e/...` on Linux with Go 1.27, Git, cgo and a supported C compiler. Both direct CI test commands already include this package through `./...`. The suite always exercises the real race detector, including in a normal test run.
+Run `go test -count=1 -v ./e2e/...` on Linux or macOS with Go 1.27, Git, cgo and a supported C compiler. Both direct CI test commands already include this package through `./...`. The suite always exercises the real race detector, including in a normal test run.
 
 The [test harness](../e2e/helpers_test.go) builds one executable per suite invocation. It starts each project with `git init` and `go mod init` in a temporary path containing a space. It creates a small executable and a test, uses a private home and local Git identity, and runs the binary with separate stdout and stderr. The harness checks the JSON envelope, process exit, ordered check statuses and skipped work. It imports only the Go standard library.
 
 | Test | Observable result |
 | --- | --- |
+| [Onboarding](../e2e/onboard_test.go) | Setup asks for consent, preserves existing policy, and probes the real Go tools. |
 | [Fresh repository](../e2e/lifecycle_test.go) | Version, initialization, doctor and verification succeed. The application prints 375. Changing multiplication to addition fails the unit check with 128 versus 375. Restoring the calculation passes the unchanged test. |
 | [Tool and policy failures](../e2e/failures_test.go) | Healthy projects reject formatting drift, compilation and vet defects, a data race, malformed or weakened policy and missing tools. Reinitialization preserves a customized policy. |
 | [Cancellation](../e2e/cancellation_test.go) | A real Go test holds a file lock while sleeping. After timeout or interrupt, the expected exit and unit check status appear and the harness can reacquire the lock. This checks that the test child stopped. |
@@ -63,7 +66,7 @@ The [test harness](../e2e/helpers_test.go) builds one executable per suite invoc
 
 These checks exercise controlled sample programs. The verifier cannot prevent arbitrary downstream tests from writing files or accessing resources available to their user.
 
-## Workflow scenarios
+## Workflow scenarios on Linux
 
 Run `go test -count=1 -run '^TestWorkflow' -v ./e2e`. The [workflow suite](../e2e/workflow_test.go) limits PATH to Git, Go, gofmt and a local Codex double. It counts dispatches across CLI processes, checks workspace exclusions, and makes both correct and incorrect proposals. Real Go checks must reject the wrong calculation. A passing candidate must end at `AWAITING_APPROVAL`. [Additional cases](../e2e/recovery_test.go) kill a running CLI, cancel a turn, advance Git HEAD, mutate snapshots, consume budgets and repair the failed candidate.
 

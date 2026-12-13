@@ -1,3 +1,5 @@
+//go:build darwin || linux
+
 // Package config owns the v1 project policy and its non-negotiable check order.
 package config
 
@@ -9,7 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"syscall"
+
+	"golang.org/x/sys/unix"
 )
 
 const (
@@ -65,16 +68,16 @@ func open(root string, create bool) (*os.File, error) {
 			return nil, err
 		}
 	}
-	parent, err := os.OpenFile(path, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW, 0)
+	parent, err := os.OpenFile(path, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
 	if err != nil {
 		return nil, err
 	}
 	defer parent.Close()
-	flags := os.O_RDONLY | syscall.O_NONBLOCK
+	flags := os.O_RDONLY | unix.O_NONBLOCK
 	if create {
 		flags = os.O_WRONLY | os.O_CREATE | os.O_EXCL
 	}
-	fd, err := syscall.Openat(int(parent.Fd()), file, flags|syscall.O_CLOEXEC|syscall.O_NOFOLLOW, 0644)
+	fd, err := unix.Openat(int(parent.Fd()), file, flags|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0644)
 	if err != nil {
 		return nil, err
 	}

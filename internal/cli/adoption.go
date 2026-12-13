@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -48,7 +49,10 @@ func (r *report) onboard(ctx context.Context, yes bool, in io.Reader, diag io.Wr
 	}
 	code := r.execute(ctx)
 	if code == ok {
-		r.Message = "Go tools and policy ready. Run sdlc verify in a trusted checkout or sdlc worker --image <approved-id> on a clean commit."
+		r.Message = "Go tools and policy ready. Run sdlc verify in a trusted checkout."
+		if runtime.GOOS == "linux" {
+			r.Message += " To use a clean commit in Docker, run sdlc worker --image <approved-id>."
+		}
 	}
 	return code
 }

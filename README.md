@@ -10,7 +10,11 @@ Start with `sdlc onboard` in a Go module. The [operator guide](docs/phase-7.md) 
 
 ## Build and install
 
-Use Linux, **Go 1.27** with `go` and `gofmt` on PATH, and writable build and module caches. CI pins Go 1.27.5. This repository also enables the race detector, which requires a supported architecture, cgo and a C compiler. The build uses pinned [wazero](go.mod) for capability-limited WebAssembly execution. Tests require Git. No Codex login is needed for verification or the default and offline test suites. Live implementation turns require a compatible Codex CLI.
+Build from source on **macOS or Linux** with **Go 1.27**, `go` and `gofmt` on PATH, and writable build and module caches. Linux CI pins Go 1.27.5. This repository enables the race detector, which requires a supported architecture, cgo and a C compiler. On macOS, install the Xcode Command Line Tools for Clang and Git.
+
+Both platforms support `onboard`, `init`, `doctor`, `verify` (including `--ci`) and `version`. Go checks target the host OS, so run them on both hosts for projects with platform-specific code. All other commands and release packages currently require Linux.
+
+The build uses pinned [wazero](go.mod) for capability-limited WebAssembly execution. Tests require Git. No Codex login is needed for verification or the default and offline test suites. Live implementation turns require a compatible Codex CLI.
 
 From the repository root, build the development binary and put it on PATH for this shell.
 
@@ -38,7 +42,7 @@ sdlc verify --ci > verification.json
 | Command | Behavior |
 | --- | --- |
 | `onboard` | Confirm setup, preserve existing policy and check the Go tools. Pass `--yes` for unattended use. |
-| `worker` | Run required native checks in a network-disabled container from a clean, tracked revision using `--image sha256:…`. |
+| `worker` (Linux only) | Run required native checks in a network-disabled container from a clean, tracked revision using `--image sha256:…`. |
 | `init` | Create `.sdlc/config.json` exclusively. An existing file is preserved and the command returns 2. |
 | `doctor` | Validate configuration and root module file, run `go version`, probe `gofmt` on empty input and check cgo when race is required. |
 | `verify` | Run formatting, build, vet, uncached unit tests and any configured race check. Stop at the first non-pass and mark the rest skipped. |
@@ -135,15 +139,17 @@ bin/sdlc doctor
 bin/sdlc verify --ci
 ```
 
-[Baseline CI](.github/workflows/verify.yml) runs direct Go checks before exercising the candidate. A thin entry point delegates to the CLI, strict configuration loader, verification engine and Linux process runner. [Black-box tests](acceptance/) invoke a real executable against disposable projects. A passing self-check is a local observation only.
+[Baseline CI](.github/workflows/verify.yml) runs direct Go checks on Linux before exercising the candidate. The same commands run locally on [macOS](docs/development-log/2026-12-12-macos.md). [Black-box tests](acceptance/) invoke a real executable against disposable projects. A passing self-check is a local observation only.
 
 ### End-to-end tests
 
-With Git and the Linux race-detector prerequisites installed, run the [downstream suite](e2e/) separately or as part of `go test -count=1 ./...`.
+With Git and the race-detector prerequisites installed, run the [downstream suite](e2e/) separately or as part of `go test -count=1 ./...`. Both hosts exercise onboarding and the local verification lifecycle.
 
 ```sh
 go test -count=1 -v ./e2e/...
 go test -count=1 -v -run '^TestFreshRepositoryLifecycle$' ./e2e
+
+# Linux only
 go test -count=1 -v -run '^TestWorkflow' ./e2e
 go test -count=1 -v -run '^Test(Gate|TrustedDecision|Experiment)' ./e2e
 go test -count=1 -v -run '^TestPhase[67]Contract' ./e2e

@@ -17,10 +17,12 @@ go build -trimpath -buildvcs=false -o "$scratch/sdlc" ./cmd/sdlc
 # Original tests, configuration and hosted CI are restored by the engine.
 for file in cmd/sdlc-worker/main.go internal/worker/*.go \
   internal/cli/{adoption,cli,workflow,gates}.go internal/workflow/{engine,state}.go \
-  internal/governance/{api,gate,github,pulls,pulls_test}.go internal/runner/{publish,runner_linux}.go \
+  internal/governance/{api,gate,github,pulls,pulls_test}.go internal/runner/publish.go \
   internal/verification/verification.go; do
   install -D -m 0600 "$file" "$scratch/inputs/$file"
 done
+# Replace the runner under its name in the pinned Linux baseline.
+install -D -m 0600 internal/runner/runner.go "$scratch/inputs/internal/runner/runner_linux.go"
 cat > "$scratch/tools/codex" <<'BACKEND'
 #!/bin/sh
 set -eu

@@ -190,6 +190,41 @@
       "observation": "docs/development-log/2026-12-12-e2e.json"
     },
     {
+      "id": "P1-009",
+      "description": "Native validation on macOS and Linux",
+      "source": "intent.md#phase-1-contract",
+      "risk": "R3",
+      "acceptance": [
+        "Build the CLI on each host and exercise version, onboard, init, doctor and verify, including --ci and a configured race check.",
+        "Preserve exclusive no-follow policy access, the mandatory check order, JSON results and exit codes. Observe a known unit failure, its repair and a real data race.",
+        "Release the test subprocess lock on timeout and interruption. Disable Go telemetry in the private home and leave the operator's settings and project intact.",
+        "Reject Linux-only commands on macOS before dispatch. Require all five checks to pass when verifying this repository on both hosts."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end",
+        "package-test",
+        "race-detector"
+      ],
+      "tests": [
+        "acceptance/cli_test.go#TestPhase1",
+        "acceptance/single_test.go#TestSingleMain",
+        "internal/config/config_test.go#TestInitConcurrent",
+        "internal/config/config_test.go#TestRejectSpecialFiles",
+        "internal/cli/cli_darwin_test.go#TestMacOSCommands",
+        "internal/runner/runner_test.go#TestProcessGroup",
+        "e2e/onboard_test.go#TestPhase7ContractOnboard",
+        "e2e/lifecycle_test.go#TestFreshRepositoryLifecycle",
+        "e2e/failures_test.go#TestRaceViolation",
+        "e2e/cancellation_test.go#TestProcessCleanup",
+        "e2e/telemetry_test.go#TestGoTelemetryIsolation",
+        "e2e/integrity_test.go#TestRepositoryIntegrity"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-macos.json"
+    },
+    {
       "id": "P2-001",
       "description": "Guarded workflow journal",
       "source": "intent.md#phase-2-contract",
@@ -763,7 +798,7 @@
         "end-to-end"
       ],
       "tests": [
-        "e2e/phase7_contract_test.go#TestPhase7ContractOnboard",
+        "e2e/onboard_test.go#TestPhase7ContractOnboard",
         "e2e/phase7_contract_test.go#TestPhase7ContractInspect"
       ],
       "status": "observed_locally",
