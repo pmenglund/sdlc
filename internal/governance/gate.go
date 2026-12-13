@@ -8,6 +8,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -35,6 +36,7 @@ type Merge struct {
 }
 
 type Policy struct {
+	Pulls         *PullPolicy       `json:"pull_requests,omitempty"`
 	IsolatedTests bool              `json:"isolated_root_tests,omitempty"`
 	Version       int               `json:"version"`
 	Project       string            `json:"project"`
@@ -61,6 +63,7 @@ type Statement struct {
 }
 
 type Gate struct {
+	transport                                        http.RoundTripper
 	RunID                                            int64
 	PolicyPath, Pin, Suite, Base, Revision, Evidence string
 	Signatures                                       []string
@@ -327,7 +330,7 @@ func (g Gate) Decide(ctx context.Context, merge bool) (*Statement, error) {
 		return nil, errors.New("evidence failed independent reproduction")
 	}
 	if p.CI.GitHub != nil {
-		if err := p.CI.GitHub.check(ctx, nil, p.CI.Workflow, g.Revision, g.RunID); err != nil {
+		if err := p.CI.GitHub.check(ctx, g.transport, p.CI.Workflow, g.Revision, g.RunID); err != nil {
 			return nil, err
 		}
 	} else if g.RunID != 0 {

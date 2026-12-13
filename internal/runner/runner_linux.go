@@ -76,6 +76,8 @@ func Run(ctx context.Context, dir, tool string, args ...string) (Result, error) 
 }
 
 type Options struct {
+	gitAuth     string
+	Archive     *os.File
 	Input       string
 	StdoutLimit int
 	CodexHome   string
@@ -120,6 +122,15 @@ func RunWith(ctx context.Context, dir, tool string, opts Options, args ...string
 	}
 	stdout, stderr := capture{limit: opts.StdoutLimit}, capture{limit: outputLimit}
 	cmd.Dir, cmd.Env = dir, environment(home)
+	if opts.gitAuth != "" {
+		cmd.Env = append(cmd.Env, "GIT_CONFIG_COUNT=2", "GIT_CONFIG_KEY_0=http.https://github.com/.extraheader", "GIT_CONFIG_VALUE_0="+opts.gitAuth, "GIT_CONFIG_KEY_1=http.followRedirects", "GIT_CONFIG_VALUE_1=false")
+	}
+	if opts.Archive != nil {
+		if tool != "docker" || opts.Input != "" {
+			return Result{}, errors.New("archive input requires Docker")
+		}
+		cmd.Stdin = opts.Archive
+	}
 	if opts.Input != "" {
 		cmd.Stdin = strings.NewReader(opts.Input)
 	}

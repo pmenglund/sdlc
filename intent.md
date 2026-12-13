@@ -63,6 +63,17 @@ The local workflow takes an operator-supplied task, policy and existing tests. I
 | P6-005 | Measure selected workflows including failed and blocked tasks. Preserve unknown costs and require independent evidence for acceptance. |
 | P6-006 | Build repeatable versioned Linux packages and require independent approval, live evidence and provenance before publishing. |
 
+## Production adoption
+
+| ID | Observable behavior |
+| --- | --- |
+| P7-001 | Require a pinned Codex executable, isolated login home, controlled worker image and explicit consent before dispatch. Stop on authorization failure. Bind live reports to the measured distribution and worker identities. |
+| P7-002 | Use a digest-pinned local container with bounded input and resources. Reject missing checks, invalid receipts, mutable tags and altered sources. Execute as non-root without host mounts, inherited credentials, network or host fallback. Preserve the worker choice across checkpoints. |
+| P7-003 | Publish to a new approved branch and reuse only a matching PR. Inspect current CI and reject unsigned, redirected, stale or unprotected merges. |
+| P7-004 | Exercise customer ID normalization, time zone rollover and CSV handling in fresh projects. Report signed outcomes, request counts, retries, latency and estimated cost separately from negative controls. |
+| P7-005 | Require pinned live controls and representative reports before publication. Verify provenance and version, source and binary digests on receipt. |
+| P7-006 | Obtain consent before initializing a Go module policy. Validate existing policy without replacement. Inspect workflow state and next steps without dispatch or path disclosure. |
+
 ## Release constraints
 
 A durable workflow must establish independent criteria before substantive implementation. A regression must fail on the original source for the intended behavior. Compare refactors to an unchanged baseline. Record impossible baselines and require an authorized exception. Protect tests, policy, evidence and credentials with separate identities. Enforce transitions, bounded retries, cancellation and recovery outside agents. Escalate model effort only after a classified implementation failure. Never use escalation to overcome an authorization decision.

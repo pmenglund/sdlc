@@ -79,6 +79,15 @@
     },
     "auto_accept": {"type": "boolean"},
     "isolated_root_tests": {"type": "boolean"},
+    "pull_requests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_branch", "allow_merge"],
+      "properties": {
+        "base_branch": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$"},
+        "allow_merge": {"type": "boolean"}
+      }
+    },
     "merge": {
       "type": "object",
       "additionalProperties": false,

@@ -40,3 +40,7 @@ The local engine uses a single bounded JSON history per workflow. A lock, atomic
 Use direct imports from `go list -deps -json ./...` for a declared build context. Resolve module-relative patterns against the selected module path. A literal matches exactly. A terminal `/...` matches the package itself and slash-delimited descendants. Thus `internal/domain/...` includes `internal/domain/order` and excludes `internal/domainx`. Reject absolute filesystem paths, traversal, empty segments and other wildcards. Denials take precedence over allowances. Missing package data must block evaluation.
 
 Test the above boundary cases, forbidden domain-to-infrastructure and application-to-CLI imports, importer allowlists and new modules requiring approval. Internal and external test imports are included. Other build contexts, transitive rules and API compatibility require separate checks. Package edges cannot assess cohesion, resource ownership or unnecessary abstractions. Request architectural review for those issues.
+
+## Production boundaries
+
+The [isolation and publication decision](adr/0006-production.md) covers the offline native worker, staged model client and GitHub coordinator. `cmd/sdlc-worker` is an internal container entry point. The coordinator calls `internal/worker` with a private copy of the source, validates the receipt and retains the existing mandatory check order. Hosted writes stay inside the explicitly invoked governance and publication paths. See the [operator guide](phase-7.md) for deployment assumptions.

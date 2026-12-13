@@ -21,6 +21,14 @@ The [independent harness](docs/independent-verification.md) runs compiled Go WAS
 
 Keep the [governance policy and signing keys](docs/governance.md) outside the implementation worker. Provision one independently held key per authority. The CI signer must only confirm observed successful checks on the exact candidate revision. Never pass CI signing keys or read tokens to a fork, candidate workflow or test worker. Authorize the trusted coordinator separately and protect its policy digest, external API connectivity, clock, bare repository and deployment identity. A locally selected policy can confer no rights on a protected branch by itself. Monitor and revoke compromised authorities by rotating the protected policy.
 
+## Production workers and hosted changes
+
+The optional [offline worker](docs/phase-7.md#native-verification-worker) separates native checks from the coordinator. Trust only a reviewed, pinned local image and daemon. Use a dedicated disposable machine and restrict host access to the Docker socket. The helper accepts bounded regular files and runs with a read-only root and private temporary storage. Untrusted code still shares the kernel. A compromised worker could fabricate its own results. Keep the independent WASI checks, CI issuer and reviewers separate.
+
+For live synthetic trials, a Bubblewrap launcher restricts filesystem and process visibility. It inherits the external network policy, which must restrict egress to approved destinations. The model client can access its dedicated low-privilege login. Never reuse a personal home or credentials. Unavailable isolation must stop the run.
+
+Hosted GitHub actions require an independently approved policy with a pinned source branch, protected destination and dedicated token. Publication exposes the exact commit and metadata. Merge requires a signed decision and GitHub-enforced strict base freshness. Prohibit administrative bypass, protect workflow changes and reconcile any interrupted request before retry. See the [hosted protocol](docs/phase-7.md#github-pull-requests).
+
 ## Reporting a vulnerability
 
 Use the repository's **Security → Report a vulnerability** option if enabled. Otherwise contact the maintainer privately through a verified channel on their GitHub profile. If no private route is available, open a public issue asking for a private contact without disclosing the defect. Include affected version, platform, trust boundary, a minimal harmless reproducer and expected versus observed behavior. Redact secrets and sensitive output. There is no supported stable release yet.

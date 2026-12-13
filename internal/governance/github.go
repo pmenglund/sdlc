@@ -2,15 +2,11 @@ package governance
 
 import (
 	"context"
-	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
-	"os"
 	"regexp"
 	"strings"
-	"time"
 )
 
 // GitHub is an optional additional live requirement on protected CI. It
@@ -46,29 +42,8 @@ func (gh GitHub) check(ctx context.Context, transport http.RoundTripper, workflo
 	if id <= 0 {
 		return errors.New("supply the protected GitHub Actions --run-id")
 	}
-	client := http.Client{Transport: transport, Timeout: 12 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	get := func(path string, target any) error {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.github.com/repos/"+gh.Repository+"/actions/"+path, nil)
-		if err != nil {
-			return err
-		}
-		req.Header.Set("Accept", "application/vnd.github+json")
-		if token := os.Getenv("SDLC_GITHUB_TOKEN"); token != "" {
-			req.Header.Set("Authorization", "Bearer "+token)
-		}
-		resp, err := client.Do(req)
-		if err != nil {
-			return errors.New("protected GitHub check unavailable")
-		}
-		defer resp.Body.Close()
-		if resp.StatusCode != 200 {
-			return fmt.Errorf("GitHub check returned HTTP %d", resp.StatusCode)
-		}
-		raw, err := io.ReadAll(io.LimitReader(resp.Body, (2<<20)+1))
-		if err != nil || len(raw) > 2<<20 || json.Unmarshal(raw, target) != nil {
-			return errors.New("invalid or oversized GitHub response")
-		}
-		return nil
+		return gh.request(ctx, transport, "GET", "actions/"+path, nil, target)
 	}
 	type result struct {
 		Name       string `json:"name"`

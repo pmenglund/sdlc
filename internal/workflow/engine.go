@@ -15,6 +15,7 @@ import (
 	"github.com/pmenglund/sdlc/internal/config"
 	"github.com/pmenglund/sdlc/internal/proof"
 	"github.com/pmenglund/sdlc/internal/verification"
+	"github.com/pmenglund/sdlc/internal/worker"
 	"github.com/pmenglund/sdlc/internal/workspace"
 )
 
@@ -444,7 +445,16 @@ func verify(ctx context.Context, base string, w *Snapshot) (event Event) {
 	if err != nil {
 		return halt("invalid_policy")
 	}
-	results, verdict := verification.Run(ctx, scratch, time.Duration(w.Policy.TimeoutSeconds)*time.Second, checks)
+	var results []verification.Result
+	var verdict verification.Status
+	if w.Options.WorkerImage != "" {
+		results, verdict, err = worker.Verify(ctx, scratch, w.Options.WorkerImage, w.Policy)
+		if err != nil {
+			return halt("worker_unavailable")
+		}
+	} else {
+		results, verdict = verification.Run(ctx, scratch, time.Duration(w.Policy.TimeoutSeconds)*time.Second, checks)
+	}
 	for i, r := range results {
 		if r.Status == verification.Failed {
 			diag := strings.ToLower(r.Diagnostic)

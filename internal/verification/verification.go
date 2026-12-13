@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -78,6 +79,15 @@ func (c command) Run(ctx context.Context, dir string) (Result, error) {
 		}
 	}
 	return r, nil
+}
+
+// Arguments returns a copy of the exact invocation for worker validation.
+func Arguments(check Check) []string {
+	c, ok := check.(command)
+	if !ok {
+		return nil
+	}
+	return slices.Clone(c.argv)
 }
 
 // GoChecks uses only built-in argv vectors. Unknown checks are never

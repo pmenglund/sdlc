@@ -33,6 +33,7 @@ func (f *workflowFlags) register(fs *flag.FlagSet) {
 	switch fs.Name() {
 	case "plan":
 		o := &f.opts
+		fs.StringVar(&o.WorkerImage, "worker-image", "", "pin native checks to a local offline Docker image ID")
 		fs.StringVar(&o.RetryModel, "retry-model", "", "model only for verified remediation attempts")
 		fs.StringVar(&o.Environment, "environment", "", "worker image ID or digest label")
 		fs.IntVar(&o.Sample, "sample-percent", 0, "deterministic audit sample, 0–100 percent")
@@ -79,7 +80,7 @@ func (f *workflowFlags) register(fs *flag.FlagSet) {
 		fs.StringVar(&f.other, "ids", "", "comma-separated workflow IDs (1–100)")
 		fs.StringVar(&f.id, "accepted-id", "", "selected ID to bind to supplied signed acceptance evidence")
 		fs.Float64Var(&f.additional, "additional-usd", -1, "external costs for the entire cohort")
-	case "status", "cancel":
+	case "status", "cancel", "inspect":
 	default:
 		return
 	}
@@ -127,6 +128,17 @@ func (f workflowFlags) execute(ctx context.Context, r *report) int {
 		r.Digest, err = engine.Export(ctx, f.id, f.review)
 		if err == nil {
 			r.Message = "Exported verified source " + r.Digest + " for review"
+		}
+	case "inspect":
+		w, err := engine.Status(f.id)
+		if err != nil {
+			return r.block(ctx, errors.New("cannot inspect workflow, check the ID and private state directory"))
+		}
+		i := inspect(w)
+		r.Inspection = i
+		r.Message = fmt.Sprintf("%s  %s  attempts %d\n%s", i.ID, i.State, i.Attempts, i.Guidance)
+		if i.FailedCheck != "" {
+			r.Message += "\nLast failed check  " + i.FailedCheck
 		}
 	case "status":
 		r.Workflow, err = engine.Status(f.id)

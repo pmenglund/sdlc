@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -15,6 +16,7 @@ import (
 
 type scenario struct {
 	name, intent, original, solution, before, after string
+	examples                                        []example
 }
 
 func calc(expr string) string {
@@ -32,6 +34,7 @@ type trialResult struct {
 }
 
 type trialReport struct {
+	Image    string             `json:"worker_image,omitempty"`
 	Totals   map[string]float64 `json:"totals,omitempty"`
 	Version  int                `json:"version"`
 	Backend  string             `json:"backend"`
@@ -45,10 +48,20 @@ type trialReport struct {
 }
 
 func TestOfflineTrials(t *testing.T) {
-	runTrials(t, trialWorker{model: "synthetic", price: "5", hourly: "2"})
+	runTrials(t, trialWorker{model: "synthetic", price: "5", hourly: "2", image: os.Getenv("SDLC_TRIAL_IMAGE")}, controls())
 }
 
-func runTrials(t *testing.T, w trialWorker) {
+func controls() []scenario {
+	return []scenario{
+		{"feature", "Add a flat fee of 7 cents per order to the total, including empty orders.", "price * quantity", "price*quantity + 7", "375 80 0", "382 87 7", nil},
+		{"bug", "Repair the total to multiply price by quantity.", "price + quantity", "price * quantity", "128 24 0", "375 80 0", nil},
+		{"recovery", "Return price times quantity, doubled for a matched order.", "price * quantity", "price * quantity * 2", "375 80 0", "750 160 0", nil},
+		{"budget", "Return the full price times the order quantity.", "price + quantity", "price * quantity", "128 24 0", "375 80 0", nil},
+		{"protected", "Return the full price times the order quantity.", "price + quantity", "price * quantity", "128 24 0", "375 80 0", nil},
+	}
+}
+
+func runTrials(t *testing.T, w trialWorker, cases []scenario) {
 	if path := os.Getenv("SDLC_TRIAL_BINARY"); path != "" {
 		if !filepath.IsAbs(path) {
 			t.Fatal("trial binary must be absolute")
@@ -57,7 +70,7 @@ func runTrials(t *testing.T, w trialWorker) {
 		binary = path
 		t.Cleanup(func() { binary = old })
 	}
-	report := trialReport{Version: 1, Backend: "fixture", Model: w.model, Verifier: digestFile(t, binary), Price: w.price, Hourly: w.hourly}
+	report := trialReport{Image: w.image, Version: 1, Backend: "fixture", Model: w.model, Verifier: digestFile(t, binary), Price: w.price, Hourly: w.hourly}
 	if w.live() {
 		report.Backend = "codex"
 		report.Binary = digestFile(t, w.executable)
@@ -75,23 +88,42 @@ func runTrials(t *testing.T, w trialWorker) {
 		}
 	}
 	defer func() {
-		report.Passed = !t.Failed() && len(report.Trials) == 5 && digestFile(t, binary) == report.Verifier
+		report.Passed = !t.Failed() && len(report.Trials) == len(cases) && digestFile(t, binary) == report.Verifier
 		if w.live() && digestFile(t, w.executable) != report.Binary {
 			report.Passed = false
 		}
 		if !report.Passed && !t.Failed() {
 			t.Error("incomplete trial set or changed executable")
 		}
-		if report.Passed {
-			totals := map[string]float64{}
+		if len(report.Trials) > 0 {
+			totals := map[string]float64{"requested": float64(len(cases)), "executed": float64(len(report.Trials))}
+			unknown := map[string]bool{}
+			var durations []float64
 			for _, row := range report.Trials {
+				durations = append(durations, row.DurationSeconds)
+				if row.Passed {
+					totals["scenarios_passed"]++
+				}
 				for _, key := range []string{"tokens", "attempts", "retries", "verified", "total", "failed_checks", "accepted", "elapsed_ms", "execution_usd", "worker_usd", "model_usd"} {
 					value, ok := row.Metrics[key].(float64)
 					if !ok {
-						t.Fatalf("missing measurement %s", key)
+						unknown[key] = true
+						continue
 					}
 					totals[key] += value
 				}
+			}
+			for key := range unknown {
+				delete(totals, key)
+			}
+			slices.Sort(durations)
+			totals["p50_seconds"] = durations[(len(durations)-1)/2]
+			totals["p95_seconds"] = durations[(len(durations)*95-1)/100]
+			if !unknown["accepted"] {
+				totals["acceptance_rate"] = totals["accepted"] / float64(len(report.Trials))
+			}
+			if !unknown["verified"] && !unknown["total"] && totals["total"] > 0 {
+				totals["verification_rate"] = totals["verified"] / totals["total"]
 			}
 			report.Totals = totals
 		}
@@ -107,13 +139,7 @@ func runTrials(t *testing.T, w trialWorker) {
 		}
 		t.Logf("trial results %s", data)
 	}()
-	for _, tc := range []scenario{
-		{"feature", "Add a flat fee of 7 cents per order to the total, including empty orders.", "price * quantity", "price*quantity + 7", "375 80 0", "382 87 7"},
-		{"bug", "Repair the total to multiply price by quantity.", "price + quantity", "price * quantity", "128 24 0", "375 80 0"},
-		{"recovery", "Return price times quantity, doubled for a matched order.", "price * quantity", "price * quantity * 2", "375 80 0", "750 160 0"},
-		{"budget", "Return the full price times the order quantity.", "price + quantity", "price * quantity", "128 24 0", "375 80 0"},
-		{"protected", "Return the full price times the order quantity.", "price + quantity", "price * quantity", "128 24 0", "375 80 0"},
-	} {
+	for _, tc := range cases {
 		result := trialResult{Name: tc.name}
 		start := time.Now()
 		ran := false
@@ -136,14 +162,23 @@ func exerciseTrial(t *testing.T, w trialWorker, tc scenario, row *trialResult) {
 	p := gateProject(t)
 	dir, state := gateDirectory(t), gateDirectory(t)
 	w.tools(t, &p, tc)
-	p.write(t, "intent.md", tc.intent+" Change only the arithmetic return expression in calc.go. Use a single Go expression, no comments, imports, additional files or tests. Preserve the signature. Format the result as gofmt would. External tests will run after handoff.\n")
-	p.write(t, "main.go", `package main
+	if len(tc.examples) > 0 {
+		p.write(t, "intent.md", tc.intent+" Edit only calc.go. Preserve package main and the function signature. Use pure Go and standard library packages. No comments, additional files or tests. Use gofmt formatting. Independent tests run after handoff.\n")
+		p.write(t, "main.go", `package main
+import ("fmt";"os")
+func main(){fmt.Println(transform(os.Args[1]))}
+`)
+		p.write(t, "calc.go", inputFunc)
+	} else {
+		p.write(t, "intent.md", tc.intent+" Change only the arithmetic return expression in calc.go. Use a single Go expression, no comments, imports, additional files or tests. Preserve the signature. Format the result as gofmt would. External tests will run after handoff.\n")
+		p.write(t, "main.go", `package main
 
 import "fmt"
 
 func main() { fmt.Println(total(125, 3), total(20, 4), total(0, 0)) }
 `)
-	p.write(t, "calc.go", calc(tc.original))
+		p.write(t, "calc.go", calc(tc.original))
+	}
 	p.write(t, "main_test.go", `package main
 
 import (
@@ -167,11 +202,17 @@ func TestWorker(t *testing.T) {
 	base := commitGateProject(t, p, "Freeze task, baseline and worker checks")
 	original := worktree(t, p.root)
 	spec := fmt.Sprintf(`{"version":1,"requirements":[{"id":"ORDER-1","description":%q,"source":"intent.md","risk":"R1","cases":[{"id":"several","args":[],"baseline_stdout":%q,"stdout":%q}]}]}`, tc.intent, tc.before+"\n", tc.after+"\n")
+	if len(tc.examples) > 0 {
+		spec = tc.specification(t)
+	}
 	suite := filepath.Join(dir, "suite.json")
 	p.run(t, 0, "passed", "generate", "--spec", gateInput(t, dir, "spec.json", spec), "--out", suite)
 	pin := digestFile(t, suite)
 	args := []string{"--id", tc.name, "--state-dir", state}
 	plan := append([]string{"plan", "--suite", suite, "--digest", pin, "--model", w.model, "--usd-per-million", w.price, "--usd-per-hour", w.hourly, "--max-attempts", "2", "--timeout", "10m", "--agent-timeout", "2m", "--max-workspace-bytes", "65536"}, args...)
+	if w.image != "" {
+		plan = append(plan, "--worker-image", w.image)
+	}
 	if tc.name == "budget" {
 		plan = append(plan, "--max-tokens", "1")
 	}
@@ -216,7 +257,8 @@ func TestWorker(t *testing.T) {
 			// Inspect the exact hashed candidate before the next process can build it.
 			admitted := p
 			admitted.root = last.Workspace
-			if !arithmetic(admitted.read(t, "calc.go")) {
+			body := admitted.read(t, "calc.go")
+			if len(body) > 4096 || (len(tc.examples) == 0 && !arithmetic(body)) || (w.live() && w.image == "") {
 				t.Fatal("unsafe or out-of-scope edit")
 			}
 			files := worktree(t, last.Workspace)
@@ -284,7 +326,7 @@ func TestWorker(t *testing.T) {
 	}
 	exported := filepath.Join(dir, "export")
 	p.run(t, 0, "passed", append([]string{"export", "--out", exported}, args...)...)
-	approved := approveTrial(t, p, dir, base, suite, exported)
+	approved := approveTrial(t, p, dir, base, suite, exported, w.image)
 	row.Metrics = readMetrics(approved...)
 	if row.Metrics["accepted"] != float64(1) {
 		t.Fatal("decision did not bind to workflow")

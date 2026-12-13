@@ -15,14 +15,18 @@ import (
 
 // All authority here is disposable. Exercise the actual decision, signature,
 // isolated proof and compare-and-swap, with no shared credentials or remotes.
-func approveTrial(t *testing.T, original project, dir, base, suite, exported string) []string {
+func approveTrial(t *testing.T, original project, dir, base, suite, exported, image string) []string {
 	p := original
 	p.root = exported
 	p.git(t, "init", "-q")
 	p.git(t, "fetch", "--no-tags", original.root, base)
 	p.git(t, "update-ref", "HEAD", base)
 	head := commitGateProject(t, p, "Candidate from verified export")
-	p.verify(t, "")
+	if image == "" {
+		p.verify(t, "")
+	} else {
+		p.run(t, 0, "passed", "worker", "--image", image).assertChecks(t, coreChecks(), "")
+	}
 	bare := filepath.Join(dir, "integration.git")
 	p.git(t, "clone", "--bare", "--no-local", p.root, bare)
 	const ref = "refs/heads/trial"

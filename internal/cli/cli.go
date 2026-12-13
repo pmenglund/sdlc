@@ -8,6 +8,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"runtime"
 	"runtime/debug"
 	"slices"
@@ -24,6 +25,9 @@ import (
 
 const usage = `Usage: sdlc <command> [--format text|json]
 
+  onboard     Confirm project setup and check tools (--yes for automation)
+  worker      Verify a clean commit in offline Docker (--image sha256:...)
+  inspect     Summarize a workflow and suggest the next action (--id NAME)
   init        Create .sdlc/config.json without overwriting
   doctor      Check configuration, module root and tool availability
   verify      Run required Go checks (--ci selects JSON)
@@ -48,6 +52,10 @@ const usage = `Usage: sdlc <command> [--format text|json]
   accept      Check signed decisions and reproduce verification
   merge       Authorized fast-forward of an approved bare repository
 
+  pr-open     Create or reuse an approved GitHub branch and pull request
+  pr-status   Inspect protected CI for an exact pull request
+  pr-merge    Merge after signed acceptance and protected CI
+
   report      Measure workflow results and optionally export an OTLP trace
   replay      Plan an experiment from an existing workflow
   compare     Compare a completed replay with its original
@@ -70,6 +78,8 @@ const (
 )
 
 type report struct {
+	Pull           *governance.PullResult  `json:"pull_request,omitempty"`
+	Inspection     *inspection             `json:"inspection,omitempty"`
 	Benchmark      *measurement.Benchmark  `json:"benchmark,omitempty"`
 	Metrics        *measurement.Metrics    `json:"metrics,omitempty"`
 	Comparison     *measurement.Comparison `json:"comparison,omitempty"`
@@ -115,6 +125,14 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	fs := flag.NewFlagSet(r.Command, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	format := fs.String("format", "", "text or json")
+	var yes bool
+	var image string
+	if r.Command == "onboard" {
+		fs.BoolVar(&yes, "yes", false, "confirm setup without prompting")
+	}
+	if r.Command == "worker" {
+		fs.StringVar(&image, "image", "", "approved local Docker image SHA-256 ID")
+	}
 	var ci bool
 	if r.Command == "verify" {
 		fs.BoolVar(&ci, "ci", false, "emit JSON")
@@ -142,7 +160,11 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	case ci && *format == "text":
 		r.Message = "--ci requires JSON output"
 	default:
-		if gate.enabled {
+		if r.Command == "onboard" {
+			code = r.onboard(ctx, yes, os.Stdin, diag)
+		} else if r.Command == "worker" {
+			code = r.worker(ctx, image)
+		} else if gate.enabled {
 			code = gate.execute(ctx, &r)
 		} else if wf.enabled {
 			wf.approval = gate.gate
@@ -174,7 +196,7 @@ func (r *report) execute(ctx context.Context) int {
 		}
 		r.Status, r.Message = verification.Passed, "Created "+config.Path
 		return ok
-	case "doctor", "verify":
+	case "doctor", "verify", "onboard":
 		// Both commands validate the same inputs before starting tools.
 	default:
 		r.Message = "unknown command (see sdlc --help)"
@@ -186,7 +208,7 @@ func (r *report) execute(ctx context.Context) int {
 		return invalid
 	}
 	var checks []verification.Check
-	if r.Command == "doctor" {
+	if r.Command == "doctor" || r.Command == "onboard" {
 		checks = verification.Doctor(slices.Contains(c.Required, "race"))
 	} else {
 		checks, err = verification.GoChecks(c.Required)

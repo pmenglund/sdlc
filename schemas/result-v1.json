@@ -19,6 +19,33 @@
     "evidence": {"$ref": "#/$defs/evidence"},
     "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "benchmark": {"$ref": "#/$defs/benchmark"},
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state", "attempts", "next_action", "guidance"],
+      "properties": {
+        "id": {"type": "string"},
+        "state": {"$ref": "#/$defs/workflow/properties/state"},
+        "attempts": {"type": "integer", "minimum": 0, "maximum": 10},
+        "next_action": {"enum": ["run", "resume", "observe", "review", "resolve_authorization", "check_worker", "reconcile", "repair_baseline", "review_limits", "replan", "investigate"]},
+        "guidance": {"type": "string", "minLength": 1},
+        "failed_check": {"type": "string"}
+      }
+    },
+    "pull_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "url", "head", "base", "ci"],
+      "properties": {
+        "number": {"type": "integer", "minimum": 1},
+        "url": {"type": "string", "format": "uri"},
+        "head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "base": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "ci": {"enum": ["unobserved", "pending", "failed", "passed"]},
+        "run_id": {"type": "integer", "minimum": 1},
+        "merged_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+      }
+    },
     "metrics": {"$ref": "#/$defs/metrics"},
     "audit": {"$ref": "#/$defs/audit"},
     "comparison": {"$ref": "#/$defs/comparison"}
@@ -106,6 +133,7 @@
       "additionalProperties": false,
       "required": ["intent", "reasoning", "backend_version", "max_attempts", "max_history_events", "max_concurrent", "timeout_ns", "agent_timeout_ns", "max_workspace_bytes"],
       "properties": {
+        "worker_image": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
         "intent": {"type": "string"},
         "model": {"type": "string"},
         "reasoning": {"enum": ["low", "medium", "high", "xhigh"]},

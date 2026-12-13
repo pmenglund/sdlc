@@ -95,3 +95,7 @@ When `ci.github` is present, the coordinator additionally queries GitHub's Actio
 4. `accept` does not move a ref. `merge` takes the same inputs, revalidates everything and requires an independently pinned `merge` object containing `enabled: true`, `bare_repository` (an absolute path) and `branch`. The approved **bare** integration repository must already contain the two commits. An atomic `git update-ref` advances the branch from the exact approved base only when it is an ancestor of the target. The directory must be the canonical bare repository root without symlinks. A stale tip or symbolic branch fails. The ref update uses `--no-deref` to avoid redirecting the write. The command performs no fetch, push, remote configuration or hosted pull request merge.
 
 Run `go test -count=1 -run '^TestTrustedDecision$' -v ./e2e` for a completely local exercise with disposable keys and a bare repository. Run `go test -count=1 -run '^TestProtectedActions$' -v ./internal/governance` for simulated API denials, disabled workflows, skipped steps and bad revisions.
+
+## Hosted change management
+
+Use [the GitHub procedure](phase-7.md#github-pull-requests) for `pr-open`, `pr-status` and `pr-merge`. The `pull_requests` policy is separate from the bare repository `merge` object. Existing policies confer no hosted merge permission.

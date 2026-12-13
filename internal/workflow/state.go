@@ -13,6 +13,7 @@ import (
 	"github.com/pmenglund/sdlc/internal/config"
 	"github.com/pmenglund/sdlc/internal/proof"
 	"github.com/pmenglund/sdlc/internal/verification"
+	"github.com/pmenglund/sdlc/internal/worker"
 )
 
 type State string
@@ -35,6 +36,7 @@ func (s State) Stopped() bool {
 }
 
 type Options struct {
+	WorkerImage    string        `json:"worker_image,omitempty"`
 	RetryModel     string        `json:"retry_model,omitempty"`
 	USDPerHour     float64       `json:"usd_per_hour,omitempty,omitzero"`
 	Sample         int           `json:"sample_percent,omitempty,omitzero"`
@@ -59,6 +61,11 @@ type Options struct {
 }
 
 func (o Options) validate() error {
+	if o.WorkerImage != "" {
+		if err := worker.Validate(o.WorkerImage); err != nil {
+			return err
+		}
+	}
 	if o.Sample < 0 || o.Sample > 100 || o.Quality < 0 || o.Quality > 100 || !finite(o.USDPerHour) || o.RetryModel != "" && !safeName(o.RetryModel) || o.Environment != "" && !safeName(o.Environment) {
 		return errors.New("invalid experiment settings")
 	}

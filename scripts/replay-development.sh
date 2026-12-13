@@ -6,7 +6,7 @@ umask 077
 export GOTOOLCHAIN=local GOWORK=off GOPROXY=off
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 unset CODEX_HOME
-base=eeeb0bba261392a3dc7d5d8ab60eba8321c6c470
+base=bd46f8fdeb45613130c69634162fc579e58f2a43
 cd "$(git rev-parse --show-toplevel)"
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
@@ -15,7 +15,10 @@ git archive "$base" | tar -xf - -C "$scratch/project"
 go build -trimpath -buildvcs=false -o "$scratch/sdlc" ./cmd/sdlc
 # Only application code and additional unit tests are in the implementation.
 # Original tests, configuration and hosted CI are restored by the engine.
-for file in go.mod internal/{cli/{cli,workflow,gates},workflow/export_linux,measurement/{measurement,benchmark,benchmark_test},artifact/file,governance/{gate,github,merge_test}}.go; do
+for file in cmd/sdlc-worker/main.go internal/worker/*.go \
+  internal/cli/{adoption,cli,workflow,gates}.go internal/workflow/{engine,state}.go \
+  internal/governance/{api,gate,github,pulls,pulls_test}.go internal/runner/{publish,runner_linux}.go \
+  internal/verification/verification.go; do
   install -D -m 0600 "$file" "$scratch/inputs/$file"
 done
 cat > "$scratch/tools/codex" <<'BACKEND'
@@ -38,7 +41,7 @@ chmod 0700 "$scratch/tools/codex"
 cd "$scratch/project"
 export PATH="$scratch/tools:$PATH"
 [[ $(command -v codex) == "$scratch/tools/codex" ]]
-printf '%s\n' 'Implement export and cohort reporting for verified workflows and strengthen signing and integration boundaries.' > task.md
+printf '%s\n' 'Implement offline worker execution, guarded GitHub pull requests and operator onboarding and inspection.' > task.md
 git init -q
 git add .
 git -c user.name=Trial -c user.email=trial@example.invalid commit -qm "Baseline $base"

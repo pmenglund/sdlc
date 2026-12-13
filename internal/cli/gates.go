@@ -14,6 +14,8 @@ import (
 )
 
 type gateFlags struct {
+	number                                   int
+	upload                                   bool
 	gate                                     governance.Gate
 	role, key, confirm, checks               string
 	rules                                    string
@@ -23,14 +25,28 @@ type gateFlags struct {
 
 func (g *gateFlags) register(fs *flag.FlagSet) {
 	switch name := fs.Name(); name {
-	case "evidence", "accept", "endorse", "merge", "report", "benchmark":
+	case "evidence", "accept", "endorse", "merge", "report", "benchmark", "pr-open", "pr-status", "pr-merge":
 		gate := &g.gate
 		fs.StringVar(&gate.PolicyPath, "policy", "", "external trusted policy")
 		fs.StringVar(&gate.Pin, "pin", "", "externally approved policy SHA-256")
 		fs.StringVar(&gate.Revision, "revision", "", "exact commit ID")
 		if name != "endorse" {
-			fs.StringVar(&gate.Suite, "suite", "", "external suite")
+			if name != "pr-status" {
+				fs.StringVar(&gate.Suite, "suite", "", "external suite")
+			}
 			fs.StringVar(&gate.Base, "base", "", "original full commit ID")
+		}
+		if name == "pr-open" || name == "pr-merge" {
+			fs.StringVar(&g.confirm, "confirm", "", "confirm the exact approved commit ID")
+		}
+		if name == "pr-merge" || name == "pr-status" {
+			fs.IntVar(&g.number, "number", 0, "GitHub pull request number")
+		}
+		if name == "pr-open" {
+			fs.BoolVar(&g.upload, "upload", false, "upload the reviewed commit to a new branch if absent")
+		}
+		if name == "pr-open" || name == "pr-status" {
+			break
 		}
 		if name != "evidence" {
 			fs.StringVar(&gate.Evidence, "evidence", "", "external evidence artifact")
@@ -81,6 +97,22 @@ func (g gateFlags) execute(ctx context.Context, r *report) int {
 	defer cancel()
 	var err error
 	switch r.Command {
+	case "pr-open", "pr-status", "pr-merge":
+		r.Pull, err = g.gate.Pull(ctx, r.Command, g.number, g.confirm, g.upload)
+		if err == nil {
+			r.Message = fmt.Sprintf("%s  CI %s  run %d", r.Pull.URL, r.Pull.CI, r.Pull.RunID)
+			if r.Pull.Merged != "" {
+				r.Message = "Merged " + r.Pull.URL + " at " + r.Pull.Merged
+			}
+			if r.Pull.CI == "pending" {
+				r.Status = "pending"
+				return pending
+			}
+			if r.Pull.CI == "failed" {
+				r.Status = verification.Failed
+				return violation
+			}
+		}
 	case "evidence", "accept", "merge":
 		var stmt *governance.Statement
 		if r.Command == "evidence" {

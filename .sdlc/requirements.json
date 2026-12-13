@@ -641,6 +641,134 @@
       "status": "publication_unverified",
       "approved_exceptions": [],
       "observation": "docs/development-log/2026-12-13-phase-6.json"
+    },
+    {
+      "id": "P7-001",
+      "description": "Authorized live validation",
+      "source": "intent.md#production-adoption",
+      "risk": "R3",
+      "acceptance": [
+        "Require a pinned Codex executable, isolated login home, controlled worker image and explicit consent before dispatch.",
+        "Stop on authorization failure. Bind live reports to the measured distribution and worker identities."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end"
+      ],
+      "tests": [
+        "e2e/live_test.go#TestLiveTrials",
+        "e2e/live_test.go#TestLiveRepresentative",
+        "scripts/test-codex-sandbox.sh",
+        "scripts/qualify-live.sh"
+      ],
+      "status": "live_execution_unverified",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-7.json"
+    },
+    {
+      "id": "P7-002",
+      "description": "Offline native verification worker",
+      "source": "intent.md#production-adoption",
+      "risk": "R3",
+      "acceptance": [
+        "Use a digest-pinned local container with bounded input and resources. Reject missing checks, invalid receipts, mutable tags and altered sources.",
+        "Execute as non-root without host mounts, inherited credentials, network or host fallback. Preserve the worker choice across checkpoints."
+      ],
+      "methods": [
+        "package-test",
+        "end-to-end"
+      ],
+      "tests": [
+        "e2e/phase7_contract_test.go#TestPhase7ContractExternalGuards",
+        "internal/worker/worker_test.go#TestWorkerProtocol",
+        "internal/worker/worker_test.go#TestWorkerArchive",
+        "scripts/test-worker.sh"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-7.json"
+    },
+    {
+      "id": "P7-003",
+      "description": "Hosted change coordination",
+      "source": "intent.md#production-adoption",
+      "risk": "R3",
+      "acceptance": [
+        "Publish to a new approved branch and reuse only a matching PR. Inspect current CI and reject unsigned, redirected, stale or unprotected merges."
+      ],
+      "methods": [
+        "package-test",
+        "end-to-end"
+      ],
+      "tests": [
+        "internal/runner/publish_test.go#TestBranchPublication",
+        "internal/governance/pulls_test.go#TestPullLifecycle",
+        "internal/governance/pulls_test.go#TestPullRequiresBoundDecision"
+      ],
+      "status": "hosted_execution_unverified",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-7.json"
+    },
+    {
+      "id": "P7-004",
+      "description": "Representative task cohort",
+      "source": "intent.md#production-adoption",
+      "risk": "R2",
+      "acceptance": [
+        "Exercise customer ID normalization, time zone rollover and CSV handling in fresh projects. Report signed outcomes, request counts, retries, latency and estimated cost separately from negative controls."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end"
+      ],
+      "tests": [
+        "e2e/representative_test.go#TestRepresentativeTrials",
+        "scripts/check-trials.sh"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-7.json"
+    },
+    {
+      "id": "P7-005",
+      "description": "Release qualification and consumer verification",
+      "source": "intent.md#production-adoption",
+      "risk": "R3",
+      "acceptance": [
+        "Require pinned live controls and representative reports before publication. Verify provenance and version, source and binary digests on receipt."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end"
+      ],
+      "tests": [
+        "scripts/test-release.sh",
+        "scripts/verify-distribution.sh",
+        ".github/workflows/release.yml"
+      ],
+      "status": "publication_unverified",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-7.json"
+    },
+    {
+      "id": "P7-006",
+      "description": "Onboarding and workflow inspection",
+      "source": "intent.md#production-adoption",
+      "risk": "R1",
+      "acceptance": [
+        "Obtain consent before initializing a Go module policy. Validate existing policy without replacement. Inspect workflow state and next steps without dispatch or path disclosure."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end"
+      ],
+      "tests": [
+        "e2e/phase7_contract_test.go#TestPhase7ContractOnboard",
+        "e2e/phase7_contract_test.go#TestPhase7ContractInspect"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-7.json"
     }
   ]
 }

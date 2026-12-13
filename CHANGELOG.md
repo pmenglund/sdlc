@@ -18,3 +18,7 @@
 - Add five offline and opt-in live downstream trials, a previous-verifier check and a local replay of the project change.
 - Preserve completed turn usage after a rejected verification. Require private signing keys, prevent redirected ref updates and support branch-bound GitHub checks.
 - Prepare reproducible Go 1.27.5 Linux archives for amd64 and arm64 and a manually gated release workflow with build attestations.
+- Add interactive `onboard` and read-only `inspect` with state-specific recovery guidance.
+- Run clean snapshots and workflow checks in a pinned offline Docker worker. Stage approved live trial turns inside a separate Bubblewrap sandbox.
+- Create or reuse a GitHub pull request, observe its exact CI run and require signed evidence and strict branch protection for hosted merge.
+- Add representative downstream benchmarks, release qualification for both live reports and independent distribution verification.

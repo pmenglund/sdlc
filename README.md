@@ -4,6 +4,8 @@ A verification CLI for Go projects. Run the same required checks locally and in 
 
 An optional [local workflow](docs/workflow.md) can run a bounded Codex implementation turn in a separate candidate directory, verify its changes and stop for review. [Independent checks](docs/independent-verification.md) compare committed Go CLI behavior against external examples. A separate [governance gate](docs/governance.md) verifies signed decisions and can fast-forward an explicitly authorized bare repository.
 
+Start with `sdlc onboard` in a Go module. The [operator guide](docs/phase-7.md) covers offline Docker checks, workflow inspection, GitHub pull requests, live qualification and release verification.
+
 **Use trusted code or a disposable, isolated worker.** Go tests can execute arbitrary code as your user. Read [SECURITY.md](SECURITY.md) before checking a third-party project.
 
 ## Build and install
@@ -35,6 +37,8 @@ sdlc verify --ci > verification.json
 
 | Command | Behavior |
 | --- | --- |
+| `onboard` | Confirm setup, preserve existing policy and check the Go tools. Pass `--yes` for unattended use. |
+| `worker` | Run required native checks in a network-disabled container from a clean, tracked revision using `--image sha256:…`. |
 | `init` | Create `.sdlc/config.json` exclusively. An existing file is preserved and the command returns 2. |
 | `doctor` | Validate configuration and root module file, run `go version`, probe `gofmt` on empty input and check cgo when race is required. |
 | `verify` | Run formatting, build, vet, uncached unit tests and any configured race check. Stop at the first non-pass and mark the rest skipped. |
@@ -58,8 +62,10 @@ Use an isolated Linux worker with Git, a trusted toolchain and a clean checkout.
 ```sh
 sdlc plan --id pricing-1 --max-attempts 2 --timeout 20m
 sdlc run --id pricing-1 --step
-sdlc status --id pricing-1 --format json
+sdlc inspect --id pricing-1 --format json
 ```
+
+To isolate native workflow checks, pass `--worker-image "$image"` when planning. The image must already exist on the trusted coordinator. See [worker setup](docs/phase-7.md#native-verification-worker).
 
 This stops after the baseline with `IMPLEMENTING` and zero attempts. To continue, provision a dedicated, restricted Codex installation for the worker. Set `CODEX_HOME` to its absolute, writable, preauthenticated directory. The runner uses a fresh `HOME` and does not forward API key variables. Never expose personal or privileged credentials to generated code. Review the [operating boundary](SECURITY.md) first.
 
@@ -76,6 +82,8 @@ The default backend version is `0.172.0-alpha.2`. The [validation suite](docs/ph
 
 | Commands | Purpose |
 | --- | --- |
+| `inspect` | Show a read-only summary and next action without exposing private paths. |
+| `pr-open`, `pr-status`, `pr-merge` | [Open and review a GitHub pull request](docs/phase-7.md#github-pull-requests) under a pinned external policy. Branch upload and hosted merge require explicit actions. |
 | `export` | [Assemble a verified snapshot](docs/phase-6.md#review-a-candidate) into a new private directory for review. |
 | `benchmark` | [Aggregate stopped workflows](docs/metrics.md#benchmark-a-cohort) with signed acceptance, failure counts, retries and costs. |
 | `generate`, `check` | [Generate black-box cases](docs/independent-verification.md) from an external specification and check original and candidate commits. Pure Go commands targeting WASI are supported. |
@@ -138,13 +146,13 @@ go test -count=1 -v ./e2e/...
 go test -count=1 -v -run '^TestFreshRepositoryLifecycle$' ./e2e
 go test -count=1 -v -run '^TestWorkflow' ./e2e
 go test -count=1 -v -run '^Test(Gate|TrustedDecision|Experiment)' ./e2e
-go test -count=1 -v -run '^TestPhase6Contract' ./e2e
+go test -count=1 -v -run '^TestPhase[67]Contract' ./e2e
 go test -count=1 -tags=trials -run '^Test(OfflineTrials|TrialAdmission)$' ./e2e
 ```
 
-The suite builds `sdlc` once, creates local Git repositories and Go modules from scratch, and exercises all 21 commands. It verifies the sample application, introduces a calculation error, checks the specific failure and verifies the repair in the same repository. Additional cases cover tool and policy failures, process cleanup and [worktree integrity](docs/verification.md#downstream-lifecycle). Workflow cases use a local Codex test double with real Git, Go checks and process interruptions. No installed `sdlc`, Git identity, live model or remote repository is needed.
+The suite builds `sdlc` once, creates local Git repositories and Go modules from scratch, and checks the public command contracts. The additional [worker and live trial procedures](docs/phase-7.md) describe checks requiring specific infrastructure. It verifies the sample application, introduces a calculation error, checks the specific failure and verifies the repair in the same repository. Additional cases cover tool and policy failures, process cleanup and [worktree integrity](docs/verification.md#downstream-lifecycle). Workflow cases use a local Codex test double with real Git, Go checks and process interruptions. No installed `sdlc`, Git identity, live model or remote repository is needed.
 
-- [Phases 3–5 observations](docs/development-log/2026-12-13-gates.md) · [Phase 2 observations](docs/development-log/2026-12-13-phase-2.md) · [Phase 1 report](docs/development-log/phase-1-status.md) · [Requirements](.sdlc/requirements.json) · [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md)
+- [Phase 7 observations](docs/development-log/2026-12-13-phase-7.md) · [Phase 6 observations](docs/development-log/2026-12-13-phase-6.md) · [Phases 3–5 observations](docs/development-log/2026-12-13-gates.md) · [Phase 2 observations](docs/development-log/2026-12-13-phase-2.md) · [Phase 1 report](docs/development-log/phase-1-status.md) · [Requirements](.sdlc/requirements.json) · [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md)
 - [Architecture](docs/architecture.md) · [Decisions](docs/adr/) · [Threat model](docs/threat-model.md) · [Workflow](docs/workflow.md)
 - [Agent roles](docs/agent-roles.md) · [Metrics](docs/metrics.md) · [Research](docs/research.md) · [Development log](docs/development-log/)
 

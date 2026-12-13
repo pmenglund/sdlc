@@ -19,6 +19,9 @@ scripts/release.sh "$version" "$scratch/dist"
 expect_failure scripts/release.sh "$version" "$scratch/dist"
 scripts/release.sh "$version" "$scratch/again"
 diff -r "$scratch/dist" "$scratch/again"
+scripts/verify-distribution.sh "$version" "$(git rev-parse HEAD)" "$scratch/dist" offline-rc
+expect_failure scripts/verify-distribution.sh "$version" 0000000000000000000000000000000000000000 "$scratch/dist" offline-rc
+expect_failure scripts/verify-distribution.sh v0.1.0 "$(git rev-parse HEAD)" "$scratch/dist" offline-rc
 for arch in amd64 arm64; do
   archive="$scratch/dist/sdlc-$version-linux-$arch.tar.gz"
   [[ $(tar -tzf "$archive") == $'LICENSE\nsdlc' ]]

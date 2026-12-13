@@ -9,7 +9,7 @@ permissions:
 jobs:
   package-and-exercise:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       GOTOOLCHAIN: local
       GOWORK: "off"
@@ -26,3 +26,9 @@ jobs:
           go mod download
           go vet -tags=trials,live ./e2e
           scripts/test-release.sh
+      - name: Exercise offline isolation and downstream tasks
+        run: |
+          set -euo pipefail
+          image=$(scripts/build-worker.sh)
+          scripts/test-worker.sh "$image"
+          SDLC_TRIAL_IMAGE="$image" go test -count=1 -tags=trials -timeout=18m -run '^TestRepresentativeTrials$' ./e2e

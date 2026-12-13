@@ -76,7 +76,7 @@ func TestTrialAdmission(t *testing.T) {
 }
 
 type trialWorker struct {
-	executable, home, model, price, hourly string
+	executable, home, model, price, hourly, image string
 }
 
 func (w trialWorker) live() bool { return w.executable != "" }
@@ -113,7 +113,11 @@ func (w trialWorker) preflight(t *testing.T) {
 // mandatory for the credentialed CLI, including its own sandbox and egress.
 func (w trialWorker) tools(t *testing.T, p *project, tc scenario) {
 	tools := gateDirectory(t)
-	for _, name := range []string{"git", "go", "gofmt"} {
+	names := []string{"git", "go", "gofmt"}
+	if w.image != "" {
+		names = append(names, "docker")
+	}
+	for _, name := range names {
 		path, err := exec.LookPath(name)
 		if err != nil {
 			t.Fatal(err)
@@ -162,7 +166,7 @@ if [ "$1" = --version ]; then echo 'codex-cli 0.172.0-alpha.2'; exit 0; fi
 prompt=$(/bin/cat)
 case "$prompt" in *"operation implement-2"*) case "$prompt" in *"Independent behavior failed"*) ;; *) exit 89;; esac;; esac
 /bin/cat > calc.go <<'GO'
-` + calc(tc.solution) + `GO
+` + tc.proposed(t) + `GO
 echo '{"type":"thread.started","thread_id":"synthetic"}'
 echo '{"type":"turn.started"}'
 echo '{"type":"item.completed","item":{"type":"agent_message","text":"{\"status\":\"implemented\"}"}}'
@@ -171,7 +175,11 @@ echo '{"type":"turn.completed","usage":{"input_tokens":10,"output_tokens":4,"cac
 	if w.live() {
 		// The selected executable must be the actual approved Codex CLI.
 		quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'" }
-		backend = "#!/bin/sh\nset -eu\nexport PATH=/usr/bin:/bin\nexec " + quote(w.executable) + " \"$@\"\n"
+		sandbox, err := filepath.Abs("../worker/codex-sandbox.sh")
+		if err != nil {
+			t.Fatal(err)
+		}
+		backend = "#!/bin/sh\nset -eu\nexec " + quote(sandbox) + " " + quote(w.executable) + " " + quote(os.Getenv("SDLC_LIVE_CODEX_SHA256")) + " \"$@\"\n"
 	}
 	for name, body := range map[string]string{"codex": script, "codex.backend": backend} {
 		if err := os.WriteFile(filepath.Join(tools, name), []byte(body), 0700); err != nil {

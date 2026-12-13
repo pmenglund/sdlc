@@ -1,0 +1,513 @@
+{
+  "date": "2026-12-13",
+  "platform": "linux/amd64",
+  "go": "go1.27.5",
+  "baseline": "bd46f8fdeb45613130c69634162fc579e58f2a43",
+  "baseline_standard": "passed",
+  "independent_contract": {
+    "sha256": "a5e653d2519ad6cc25db3fb37a866acbf9e4d2f408828a0f55bdac4bfedb199d",
+    "before_failed": 13,
+    "before_seconds": 3.29,
+    "after_passed": 13,
+    "after_seconds": 3.001,
+    "shared_worker": true
+  },
+  "standard": {
+    "passed_leaves": 167,
+    "e2e_leaves": 68,
+    "skipped_tests": 0,
+    "failures": 0
+  },
+  "race": {
+    "passed_leaves": 168,
+    "e2e_leaves": 68,
+    "skipped_tests": 0,
+    "failures": 0
+  },
+  "development_verifier": {
+    "sha256": "c02d3b0591a64204ee0adc38c4d785cbe012ad52c809f699e991c4bca0241b5f",
+    "doctor": "passed",
+    "passed_checks_ms": {
+      "formatting": 133,
+      "build": 1193,
+      "vet": 692,
+      "unit": 105651,
+      "race": 111232
+    }
+  },
+  "other_checks_passed": [
+    "gofmt",
+    "go mod tidy -diff",
+    "go mod verify",
+    "go build",
+    "go vet",
+    "go vet -tags=trials,live",
+    "governance and experiment E2E",
+    "actionlint",
+    "bash -n",
+    "result and policy schemas",
+    "release rejection cases",
+    "offline RC integrity"
+  ],
+  "schema_checked_demo": [
+    [
+      "onboard",
+      "blocked"
+    ],
+    [
+      "onboard",
+      "passed"
+    ],
+    [
+      "onboard",
+      "passed"
+    ],
+    [
+      "plan",
+      "passed"
+    ],
+    [
+      "inspect",
+      "passed"
+    ],
+    [
+      "run",
+      "blocked"
+    ],
+    [
+      "inspect",
+      "passed"
+    ],
+    [
+      "benchmark",
+      "passed"
+    ],
+    [
+      "pr-open",
+      "blocked"
+    ],
+    [
+      "pr-status",
+      "blocked"
+    ],
+    [
+      "pr-merge",
+      "blocked"
+    ]
+  ],
+  "worker": {
+    "image": "sha256:fdbbfe1976c784d4f93ebeb9646f565c4c80587d96728dbab299b0f58b0d1100",
+    "repeated_local_build_match": true,
+    "smoke": "passed",
+    "injected_unit_defect": "rejected",
+    "absent_image": "blocked",
+    "missing_image_guidance": "check_worker",
+    "codex_sandbox": "synthetic smoke passed with user namespaces"
+  },
+  "github": {
+    "api": "fixture",
+    "branch_upload": "disposable Git remote",
+    "hosted_writes": false,
+    "protected_merge_observed": false
+  },
+  "distribution": {
+    "build": {
+      "version": "v0.1.0-rc.2",
+      "source_revision": "bd46f8fdeb45613130c69634162fc579e58f2a43",
+      "dirty": true,
+      "go": "go1.27.5",
+      "os": "linux",
+      "cgo": false,
+      "binary_sha256": {
+        "amd64": "1640040929865d91c2fa1fad46ef00cfe11675bccf222fdb2b6e62f4dd4f8014",
+        "arm64": "724a85f8f3933dfb6deff6c7a7cc99795a500f6f1aff1650d817f1f9a9269408"
+      }
+    },
+    "sums_sha256": "c6656ea741266487c7f34cb0818f055f0611b2a58d155d34d4118c36adc570b8",
+    "rebuild_identical": true,
+    "executed": [
+      "amd64"
+    ],
+    "published": false,
+    "hosted_provenance": false
+  },
+  "live": {
+    "consent_guards": "passed",
+    "dispatched": false,
+    "egress_approved": false,
+    "billing_observed": false
+  },
+  "independent_release_approval": false,
+  "offline_controls": {
+    "worker_image": "sha256:fdbbfe1976c784d4f93ebeb9646f565c4c80587d96728dbab299b0f58b0d1100",
+    "totals": {
+      "acceptance_rate": 0.6,
+      "accepted": 3,
+      "attempts": 6,
+      "elapsed_ms": 136228,
+      "executed": 5,
+      "execution_usd": 0.07580168693555556,
+      "failed_checks": 1,
+      "model_usd": 0.0004199999999999999,
+      "p50_seconds": 60.041224241,
+      "p95_seconds": 82.744864913,
+      "requested": 5,
+      "retries": 1,
+      "scenarios_passed": 5,
+      "tokens": 84,
+      "total": 5,
+      "verification_rate": 0.6,
+      "verified": 3,
+      "worker_usd": 0.07538168693555555
+    },
+    "version": 1,
+    "backend": "fixture",
+    "model": "synthetic",
+    "verifier_sha256": "1640040929865d91c2fa1fad46ef00cfe11675bccf222fdb2b6e62f4dd4f8014",
+    "usd_per_million": "5",
+    "usd_per_hour": "2",
+    "trials": [
+      {
+        "name": "feature",
+        "passed": true,
+        "duration_seconds": 60.041224241,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 15,
+          "attempts": 1,
+          "checks_ms": 16241,
+          "elapsed_ms": 30410,
+          "execution_errors": 0,
+          "execution_ms": 30296,
+          "execution_usd": 0.016901455194444446,
+          "failed_checks": 0,
+          "id": "feature",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 14,
+          "tokens_per_verified_requirement": 14,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.016831455194444445
+        }
+      },
+      {
+        "name": "bug",
+        "passed": true,
+        "duration_seconds": 65.488837153,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 13,
+          "attempts": 1,
+          "checks_ms": 17594,
+          "elapsed_ms": 30564,
+          "execution_errors": 0,
+          "execution_ms": 30465,
+          "execution_usd": 0.016995007446111113,
+          "failed_checks": 0,
+          "id": "bug",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 14,
+          "tokens_per_verified_requirement": 14,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.016925007446111112
+        }
+      },
+      {
+        "name": "recovery",
+        "injected": "first handoff arithmetic defect",
+        "passed": true,
+        "duration_seconds": 82.744864913,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          },
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 21,
+          "attempts": 2,
+          "checks_ms": 25840,
+          "elapsed_ms": 46254,
+          "execution_errors": 0,
+          "execution_ms": 46091,
+          "execution_usd": 0.02574658434,
+          "failed_checks": 1,
+          "id": "recovery",
+          "model_usd": 0.00014,
+          "retries": 1,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 28,
+          "tokens_per_verified_requirement": 28,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.02560658434
+        }
+      },
+      {
+        "name": "budget",
+        "reason": "budget",
+        "passed": true,
+        "duration_seconds": 15.719782567,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 0,
+          "agent_ms": 13,
+          "attempts": 1,
+          "checks_ms": 7474,
+          "elapsed_ms": 15586,
+          "execution_errors": 0,
+          "execution_ms": 15516,
+          "execution_usd": 0.008690467912222223,
+          "failed_checks": 0,
+          "id": "budget",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "FAILED",
+          "tokens": 14,
+          "total": 1,
+          "verified": 0,
+          "worker_usd": 0.008620467912222223
+        }
+      },
+      {
+        "name": "protected",
+        "injected": "protected config replacement",
+        "reason": "invalid_candidate",
+        "passed": true,
+        "duration_seconds": 13.536237965,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 0,
+          "agent_ms": 13,
+          "attempts": 1,
+          "checks_ms": 6948,
+          "elapsed_ms": 13414,
+          "execution_errors": 1,
+          "execution_ms": 13316,
+          "execution_usd": 0.007468172042777777,
+          "failed_checks": 0,
+          "id": "protected",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "BLOCKED",
+          "tokens": 14,
+          "total": 1,
+          "verified": 0,
+          "worker_usd": 0.007398172042777778
+        }
+      }
+    ],
+    "passed": true
+  },
+  "offline_representative": {
+    "worker_image": "sha256:fdbbfe1976c784d4f93ebeb9646f565c4c80587d96728dbab299b0f58b0d1100",
+    "totals": {
+      "acceptance_rate": 1,
+      "accepted": 3,
+      "attempts": 3,
+      "elapsed_ms": 101887,
+      "executed": 3,
+      "execution_usd": 0.05661994947611111,
+      "failed_checks": 0,
+      "model_usd": 0.00020999999999999998,
+      "p50_seconds": 67.101992643,
+      "p95_seconds": 74.168373848,
+      "requested": 3,
+      "retries": 0,
+      "scenarios_passed": 3,
+      "tokens": 42,
+      "total": 3,
+      "verification_rate": 1,
+      "verified": 3,
+      "worker_usd": 0.05640994947611111
+    },
+    "version": 1,
+    "backend": "fixture",
+    "model": "synthetic",
+    "verifier_sha256": "1640040929865d91c2fa1fad46ef00cfe11675bccf222fdb2b6e62f4dd4f8014",
+    "usd_per_million": "5",
+    "usd_per_hour": "2",
+    "trials": [
+      {
+        "name": "deduplicate",
+        "passed": true,
+        "duration_seconds": 67.101992643,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 11,
+          "attempts": 1,
+          "checks_ms": 19092,
+          "elapsed_ms": 34865,
+          "execution_errors": 0,
+          "execution_ms": 34749,
+          "execution_usd": 0.01937502712888889,
+          "failed_checks": 0,
+          "id": "deduplicate",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 14,
+          "tokens_per_verified_requirement": 14,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.019305027128888888
+        }
+      },
+      {
+        "name": "utc-date",
+        "passed": true,
+        "duration_seconds": 74.168373848,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 9,
+          "attempts": 1,
+          "checks_ms": 18142,
+          "elapsed_ms": 33841,
+          "execution_errors": 0,
+          "execution_ms": 33723,
+          "execution_usd": 0.018805381919444444,
+          "failed_checks": 0,
+          "id": "utc-date",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 14,
+          "tokens_per_verified_requirement": 14,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.018735381919444443
+        }
+      },
+      {
+        "name": "csv-column",
+        "passed": true,
+        "duration_seconds": 65.721139818,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 12,
+          "attempts": 1,
+          "checks_ms": 18688,
+          "elapsed_ms": 33181,
+          "execution_errors": 0,
+          "execution_ms": 33065,
+          "execution_usd": 0.01843954042777778,
+          "failed_checks": 0,
+          "id": "csv-column",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 14,
+          "tokens_per_verified_requirement": 14,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.01836954042777778
+        }
+      }
+    ],
+    "passed": true
+  },
+  "prior_verifier": {
+    "sha256": "b6b16444cb670d8232915e5469824db3a463b9bb495e578d91eed722492ecd7a",
+    "doctor": "passed",
+    "architecture": "passed",
+    "passed_checks_ms": {
+      "formatting": 24,
+      "build": 859,
+      "vet": 266,
+      "unit": 85890,
+      "race": 92323
+    }
+  },
+  "development_replay": {
+    "backend": "local fixture",
+    "status": "pending",
+    "attempts": 1,
+    "elapsed_ms": 322733,
+    "checks_ms": {
+      "baseline": {
+        "formatting": 37,
+        "build": 1190,
+        "vet": 1064,
+        "unit": 82665,
+        "race": 90791
+      },
+      "candidate": {
+        "formatting": 15,
+        "build": 1148,
+        "vet": 566,
+        "unit": 70698,
+        "race": 74339
+      }
+    },
+    "export_sha256": "b94307d3a381352c3cb11dc4748eccbd01ea869804ed24c0490865109bac2a95",
+    "exported_inputs_match": true,
+    "clean_repository": true
+  }
+}

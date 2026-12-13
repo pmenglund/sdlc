@@ -40,13 +40,16 @@ The report captures per-turn usage, attempt count, retry count, durations, faile
 
 ### Authorized live execution
 
+Phase 7 adds mandatory native worker and executable pins and a separate representative report. Follow [the current qualification procedure](phase-7.md#benchmark-and-live-qualification) for releases.
+
 Run only after approval for the actual destination, synthetic payload and charges. Use an externally isolated, single-use worker with sufficient filesystem, process, network and memory restrictions. Expose no host secrets, service sockets, personal login, signing credentials or unreviewed tools. Supply a native Codex CLI at the approved absolute path, version `0.172.0-alpha.2`, and a dedicated, preauthenticated writable `0700` Codex home with reviewed configuration. The harness stages only the synthetic arithmetic file for the CLI. Inputs also include the task, synthetic commit ID, operating limits and any check feedback. Same-user staging is insufficient to enforce isolation. Use an approved external sandbox even for this trial.
 
 Set `approved_cli`, `dedicated_home`, `model`, `model_price` and `hourly_price` on that worker. Prices are positive blended USD per million input plus output tokens and USD per active worker hour. For release qualification, `candidate` must be the extracted Linux amd64 executable from the exact proposed stable package. A turn may exceed the post-turn limit before usage becomes available. Use provider-side spending limits as well.
 
 ```sh
 private=$(mktemp -d)
-SDLC_LIVE=1 SDLC_LIVE_CODEX="$approved_cli" SDLC_LIVE_CODEX_HOME="$dedicated_home" \
+SDLC_TRIAL_IMAGE="$image" SDLC_LIVE_CODEX_SHA256="$approved_cli_sha256" \
+  SDLC_LIVE=1 SDLC_LIVE_CODEX="$approved_cli" SDLC_LIVE_CODEX_HOME="$dedicated_home" \
   SDLC_LIVE_MODEL="$model" SDLC_USD_PER_MILLION="$model_price" SDLC_USD_PER_HOUR="$hourly_price" \
   SDLC_TRIAL_BINARY="$candidate" SDLC_TRIAL_REPORT="$private/live.json" \
   go test -count=1 -timeout=55m -tags=trials,live -run '^TestLiveTrials$' ./e2e
@@ -62,7 +65,7 @@ scripts/dogfood.sh
 scripts/replay-development.sh
 ```
 
-The first script builds the previous verifier at `eeeb0bba261392a3dc7d5d8ab60eba8321c6c470` from Git history and checks this tree, including package boundaries and the full configured Go suite. A full clone is required. The second stages that prior revision in a disposable repository. It runs a real workflow with a local implementation fixture that copies the recorded production edits and additional unit tests. It keeps all original tests and controls in place, verifies both trees, exports the result, checks each staged input and reports the pending outcome. It does not dispatch a model or grant approval. Run the current independent contract tests separately in the working tree.
+The first script builds the previous verifier at `bd46f8fdeb45613130c69634162fc579e58f2a43` from Git history and checks this tree, including package boundaries and the full configured Go suite. A full clone is required. The second stages that prior revision in a disposable repository. It runs a real workflow with a local implementation fixture that copies the recorded production edits and additional unit tests. It keeps all original tests and controls in place, verifies both trees, exports the result, checks each staged input and reports the pending outcome. It does not dispatch a model or grant approval. Run the current independent contract tests separately in the working tree.
 
 ## Release packaging
 
@@ -79,9 +82,9 @@ The [offline CI workflow](../.github/workflows/trials.yml) runs the packaging te
 
 The [manual release workflow](../.github/workflows/release.yml) needs separate review and provisioning. No code path in the CLI publishes packages. Configure branch and tag protection, immutable releases where available, and a protected `release` environment with independent reviewers, prevention of self-review and a main-only deployment policy. Protect workflow edits and the approvers' access to environment variables.
 
-1. Independently review a clean commit on protected `main` and its successful `Verify` push run. Rebuild the stable version on the same toolchain. Run the authorized live suite on the exact resulting amd64 executable. Review both platform hashes, receipts and trial outcomes.
+1. Independently review a clean commit on protected `main` and its successful `Verify` push run. Rebuild the stable version on the same toolchain. Run the authorized live suite on the exact resulting amd64 executable, including the representative suite. Review both platform hashes, receipts and trial outcomes.
 2. Configure the protected environment with `APPROVED_SUMS_SHA256` for the exact `SHA256SUMS` file, `APPROVED_VERIFY_SHA256` for the approved `.github/workflows/verify.yml` bytes and `APPROVED_LIVE_SHA256` for the single-line live JSON including its final newline. Keep these values out of candidate control. Approve a lightweight protected release tag at that exact tip.
-3. Dispatch `Release` on main with the stable tag, Verify run ID and approved single-line live report. Supply only reviewed non-sensitive trial data. The unprivileged job runs the prior verifier, compares two builds and checks both reports. The publishing job has no source checkout. It checks the approved pins, protected branch, tag, push run and required steps, requests GitHub build provenance and creates the release only after successful attestation.
+3. Complete [the Phase 7 pins](phase-7.md#release-v010). Dispatch `Release` on main with the stable tag, Verify run ID and both approved single-line live reports. Supply only reviewed non-sensitive trial data. The unprivileged job runs the prior verifier, compares two builds and checks both reports. The publishing job has no source checkout. It checks the approved pins, protected branch, tag, push run and required steps, requests GitHub build provenance and creates the release only after successful attestation.
 
 ### Install a published release
 

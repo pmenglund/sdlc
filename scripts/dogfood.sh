@@ -2,7 +2,7 @@
 # Run from an isolated checkout. Tests execute native code.
 set -euo pipefail
 umask 077
-base=eeeb0bba261392a3dc7d5d8ab60eba8321c6c470
+base=bd46f8fdeb45613130c69634162fc579e58f2a43
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 export GOWORK=off GOTOOLCHAIN=local GOPROXY=off

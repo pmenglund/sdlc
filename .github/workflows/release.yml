@@ -10,6 +10,10 @@ on:
         description: Successful protected Verify push run ID for this commit
         required: true
         type: string
+      representative_report:
+        description: Reviewed compact live benchmark report (no credentials)
+        required: true
+        type: string
       live_report:
         description: Independently reviewed compact synthetic live trial JSON (no credentials)
         required: true
@@ -48,6 +52,7 @@ jobs:
           scripts/dogfood.sh
       - name: Compare two builds and exercise the packaged executable
         env:
+          REPRESENTATIVE_REPORT: ${{ inputs.representative_report }}
           LIVE_REPORT: ${{ inputs.live_report }}
         run: |
           set -euo pipefail
@@ -59,11 +64,13 @@ jobs:
           cd "$RUNNER_TEMP/trials"
           tar -xzf "$dist/sdlc-$VERSION-linux-amd64.tar.gz" sdlc
           printf '%s\n' "$LIVE_REPORT" > live.json
+          printf '%s\n' "$REPRESENTATIVE_REPORT" > representative.json
           export SDLC_TRIAL_BINARY="$PWD/sdlc" SDLC_TRIAL_REPORT="$PWD/fixture.json"
           cd "$GITHUB_WORKSPACE"
           go test -count=1 -tags=trials -run '^Test(OfflineTrials|TrialAdmission)$' ./e2e
           scripts/check-trials.sh "$SDLC_TRIAL_REPORT" "$dist/build.json" fixture
           scripts/check-trials.sh "$RUNNER_TEMP/trials/live.json" "$dist/build.json" codex
+          scripts/check-trials.sh "$RUNNER_TEMP/trials/representative.json" "$dist/build.json" codex representative
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-distribution
@@ -93,8 +100,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERIFY_RUN: ${{ inputs.verify_run }}
+          REPRESENTATIVE_REPORT: ${{ inputs.representative_report }}
           LIVE_REPORT: ${{ inputs.live_report }}
           APPROVED_SUMS: ${{ vars.APPROVED_SUMS_SHA256 }}
+          APPROVED_REPRESENTATIVE: ${{ vars.APPROVED_REPRESENTATIVE_SHA256 }}
+          APPROVED_CODEX: ${{ vars.APPROVED_CODEX_SHA256 }}
+          APPROVED_IMAGE: ${{ vars.APPROVED_WORKER_IMAGE }}
           APPROVED_LIVE: ${{ vars.APPROVED_LIVE_SHA256 }}
           APPROVED_VERIFY: ${{ vars.APPROVED_VERIFY_SHA256 }}
         run: |
@@ -102,6 +113,13 @@ jobs:
           [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && $VERIFY_RUN =~ ^[1-9][0-9]*$ ]]
           [[ $APPROVED_SUMS =~ ^[a-f0-9]{64}$ && $APPROVED_LIVE =~ ^[a-f0-9]{64}$ && $APPROVED_VERIFY =~ ^[a-f0-9]{64}$ ]]
           [[ $(printf '%s\n' "$LIVE_REPORT" | sha256sum | cut -d' ' -f1) == "$APPROVED_LIVE" ]]
+          [[ $APPROVED_REPRESENTATIVE =~ ^[a-f0-9]{64}$ && $APPROVED_CODEX =~ ^[a-f0-9]{64}$ && $APPROVED_IMAGE =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ $(printf '%s\n' "$REPRESENTATIVE_REPORT" | sha256sum | cut -d' ' -f1) == "$APPROVED_REPRESENTATIVE" ]]
+          for trial in "$LIVE_REPORT" "$REPRESENTATIVE_REPORT"; do
+            printf '%s\n' "$trial" | jq -e --arg cli "$APPROVED_CODEX" --arg worker "$APPROVED_IMAGE" --slurpfile build dist/build.json '
+              .backend=="codex" and .passed==true and .backend_sha256==$cli and .worker_image==$worker and
+              .verifier_sha256==$build[0].binary_sha256.amd64' >/dev/null
+          done
           api="repos/$GITHUB_REPOSITORY"
           gh api "$api/branches/main" | jq -e --arg rev "$GITHUB_SHA" '.protected and .commit.sha == $rev' >/dev/null
           gh api "$api/git/ref/tags/$VERSION" | jq -e --arg rev "$GITHUB_SHA" '.object.type == "commit" and .object.sha == $rev' >/dev/null
