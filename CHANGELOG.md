@@ -14,3 +14,7 @@
 - Generate independent CLI tests from external examples and check immutable Git inputs in WASI with pinned wazero and a Go 1.27 toolchain.
 - Enforce package boundaries and risk floors. Reproduce signed evidence, check protected CI decisions and optionally advance a preloaded bare integration repository.
 - Report measured execution costs, export OTLP JSON, stage matched trials and require sampled review before marking their quality threshold met.
+- Export verified candidates into fresh private directories and benchmark selected workflows, preserving unknown usage.
+- Add five offline and opt-in live downstream trials, a previous-verifier check and a local replay of the project change.
+- Preserve completed turn usage after a rejected verification. Require private signing keys, prevent redirected ref updates and support branch-bound GitHub checks.
+- Prepare reproducible Go 1.27.5 Linux archives for amd64 and arm64 and a manually gated release workflow with build attestations.

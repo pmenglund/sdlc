@@ -8,7 +8,7 @@ An optional [local workflow](docs/workflow.md) can run a bounded Codex implement
 
 ## Build and install
 
-Use Linux, **Go 1.27** with `go` and `gofmt` on PATH, and writable build and module caches. CI pins Go 1.27.5. This repository also enables the race detector, which requires a supported architecture, cgo and a C compiler. The build uses pinned [wazero](go.mod) for capability-limited WebAssembly execution. Tests require Git. No Codex login is needed for verification or tests. Live implementation turns require a compatible Codex CLI.
+Use Linux, **Go 1.27** with `go` and `gofmt` on PATH, and writable build and module caches. CI pins Go 1.27.5. This repository also enables the race detector, which requires a supported architecture, cgo and a C compiler. The build uses pinned [wazero](go.mod) for capability-limited WebAssembly execution. Tests require Git. No Codex login is needed for verification or the default and offline test suites. Live implementation turns require a compatible Codex CLI.
 
 From the repository root, build the development binary and put it on PATH for this shell.
 
@@ -20,7 +20,7 @@ export PATH="$PWD/bin:$PATH"
 sdlc version
 ```
 
-For a persistent local installation, run `go install ./cmd/sdlc` and put `go env GOBIN`'s directory on PATH (by default `$(go env GOPATH)/bin`). A build with embedded Go module version information reports that version, including a VCS pseudo-version for some local builds. The unstamped development build reports `0.1.0-dev`. No stable release has been published by this project.
+For a persistent local installation, run `go install ./cmd/sdlc` and put `go env GOBIN`'s directory on PATH (by default `$(go env GOPATH)/bin`). A build with embedded Go module version information reports that version, including a VCS pseudo-version for some local builds. The unstamped development build reports `0.1.0-dev`. No stable release has been published by this project. See the [release guide](docs/phase-6.md#release-packaging) for reproducible packaging, installation and provenance checks.
 
 ## Verify a module
 
@@ -70,12 +70,14 @@ sdlc status --id pricing-1
 
 `run` without `--step` proceeds directly from the baseline into Codex. A passing candidate stops at `AWAITING_APPROVAL` with exit 4. Inspect the candidate path and event history. No changes are applied to the checkout. `sdlc cancel --id pricing-1` stops unfinished work from another terminal. `status` and `cancel` return 0 when the requested operation succeeds.
 
-The default backend version is `0.172.0-alpha.2`. Local tests cover its command and event contract using a test double. A [live readiness check](docs/development-log/2026-12-13-phase-2.md) was blocked by HTTP 403. See [workflow limits and recovery](docs/workflow.md) and `sdlc plan --help` before using the adapter.
+The default backend version is `0.172.0-alpha.2`. The [validation suite](docs/phase-6.md) exercises the same five tasks with a local test double or an explicitly enabled live worker. A [live readiness check](docs/development-log/2026-12-13-phase-2.md) was blocked by HTTP 403. See [workflow limits and recovery](docs/workflow.md) and `sdlc plan --help` before using the adapter.
 
 ## Check and review a candidate
 
 | Commands | Purpose |
 | --- | --- |
+| `export` | [Assemble a verified snapshot](docs/phase-6.md#review-a-candidate) into a new private directory for review. |
+| `benchmark` | [Aggregate stopped workflows](docs/metrics.md#benchmark-a-cohort) with signed acceptance, failure counts, retries and costs. |
 | `generate`, `check` | [Generate black-box cases](docs/independent-verification.md) from an external specification and check original and candidate commits. Pure Go commands targeting WASI are supported. |
 | `architecture`, `risk` | Inspect module import boundaries and the actual changed files. |
 | `evidence`, `endorse`, `accept`, `merge` | [Collect and reproduce evidence](docs/governance.md), verify distinct authority signatures and optionally advance a protected local bare repository. Merge is disabled by default. |
@@ -136,6 +138,8 @@ go test -count=1 -v ./e2e/...
 go test -count=1 -v -run '^TestFreshRepositoryLifecycle$' ./e2e
 go test -count=1 -v -run '^TestWorkflow' ./e2e
 go test -count=1 -v -run '^Test(Gate|TrustedDecision|Experiment)' ./e2e
+go test -count=1 -v -run '^TestPhase6Contract' ./e2e
+go test -count=1 -tags=trials -run '^Test(OfflineTrials|TrialAdmission)$' ./e2e
 ```
 
 The suite builds `sdlc` once, creates local Git repositories and Go modules from scratch, and exercises all 21 commands. It verifies the sample application, introduces a calculation error, checks the specific failure and verifies the repair in the same repository. Additional cases cover tool and policy failures, process cleanup and [worktree integrity](docs/verification.md#downstream-lifecycle). Workflow cases use a local Codex test double with real Git, Go checks and process interruptions. No installed `sdlc`, Git identity, live model or remote repository is needed.

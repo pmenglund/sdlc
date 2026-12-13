@@ -39,7 +39,13 @@ func external(path string) error {
 	return nil
 }
 
-func Read(path string) ([]byte, error) {
+func Read(path string) ([]byte, error) { return read(path, false) }
+
+// ReadSecret also checks the opened inode. A private directory alone cannot
+// protect a key that another user owns or can access through a hard link.
+func ReadSecret(path string) ([]byte, error) { return read(path, true) }
+
+func read(path string, secret bool) ([]byte, error) {
 	if err := external(path); err != nil {
 		return nil, err
 	}
@@ -51,6 +57,12 @@ func Read(path string) ([]byte, error) {
 	i, err := f.Stat()
 	if err != nil || !i.Mode().IsRegular() {
 		return nil, errors.New("regular artifact required")
+	}
+	if secret {
+		stat := i.Sys().(*syscall.Stat_t)
+		if stat.Uid != uint32(os.Geteuid()) || stat.Nlink != 1 || i.Mode().Perm()&0177 != 0 {
+			return nil, errors.New("signing key must be private, owned by this user and have exactly one link")
+		}
 	}
 	b, err := io.ReadAll(io.LimitReader(f, Limit+1))
 	if err != nil || len(b) == 0 || len(b) > Limit {

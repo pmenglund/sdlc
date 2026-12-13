@@ -8,6 +8,7 @@ import (
 	"errors"
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/pmenglund/sdlc/internal/artifact"
@@ -47,6 +48,7 @@ func Summarize(w *workflow.Snapshot) Metrics {
 	h := sha256.Sum256([]byte(w.Source + "\n" + w.Options.Intent + "\n" + w.Options.SuiteDigest))
 	m.Sampled = int(binary.BigEndian.Uint32(h[:4])%100) < w.Options.Sample
 	var start time.Time
+	var effect string
 	var busy time.Duration
 	incomplete := false
 	for _, e := range w.Events {
@@ -54,6 +56,7 @@ func Summarize(w *workflow.Snapshot) Metrics {
 		switch e.Kind {
 		case "start":
 			start = e.At
+			effect = e.Effect
 			if e.Effect != "baseline" {
 				m.Verified = 0
 			}
@@ -63,6 +66,15 @@ func Summarize(w *workflow.Snapshot) Metrics {
 			}
 			start = time.Time{}
 		case "block", "cancel", "exhaust":
+			// Rejected verification inputs end an observed local operation.
+			// They do not erase the usage of a completed implementation.
+			if !start.IsZero() && strings.HasPrefix(effect, "verify-") && e.Reason != "unknown_effect_outcome" {
+				if e.At.After(start) {
+					busy += e.At.Sub(start)
+				}
+				start = time.Time{}
+				m.Errors++
+			}
 			incomplete = !start.IsZero()
 		}
 		if e.Agent != nil {

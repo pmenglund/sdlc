@@ -513,6 +513,134 @@
       "status": "observed_locally",
       "approved_exceptions": [],
       "observation": "docs/development-log/2026-12-13-gates.json"
+    },
+    {
+      "id": "P6-001",
+      "description": "Live worker and offline controls",
+      "source": "intent.md#validation-and-release-readiness",
+      "risk": "R3",
+      "acceptance": [
+        "Run five synthetic cases without ambient Codex access. Live calls require explicit build tags, identity, prices and consent.",
+        "Record usage and outcomes, halt on an authorization failure and withhold live qualification if a scenario is missing."
+      ],
+      "methods": [
+        "end-to-end",
+        "black-box"
+      ],
+      "tests": [
+        "e2e/trials_test.go#TestOfflineTrials",
+        "e2e/trial_worker_test.go#TestTrialAdmission",
+        "e2e/live_test.go#TestLiveTrials"
+      ],
+      "status": "live_execution_unverified",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-6.json"
+    },
+    {
+      "id": "P6-002",
+      "description": "Verified handoff and downstream lifecycle",
+      "source": "intent.md#validation-and-release-readiness",
+      "risk": "R3",
+      "acceptance": [
+        "Export a complete pending tree once. Block changed, incomplete or failed inputs and leave no partial output.",
+        "Demonstrate a rejected candidate, successful repair, signed approval and an authorized fast-forward in a disposable repository."
+      ],
+      "methods": [
+        "end-to-end",
+        "black-box"
+      ],
+      "tests": [
+        "e2e/phase6_contract_test.go#TestPhase6ContractExport",
+        "e2e/phase6_contract_test.go#TestPhase6ContractBlockedExport",
+        "e2e/trials_test.go#TestOfflineTrials/recovery"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-6.json"
+    },
+    {
+      "id": "P6-003",
+      "description": "Self-verification and workflow replay",
+      "source": "intent.md#validation-and-release-readiness",
+      "risk": "R2",
+      "acceptance": [
+        "Use the previous verifier to check the development tree. Stage the recorded code change through the CLI on the prior source without editing the real checkout."
+      ],
+      "methods": [
+        "end-to-end",
+        "black-box"
+      ],
+      "tests": [
+        "scripts/dogfood.sh",
+        "scripts/replay-development.sh"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-6.json"
+    },
+    {
+      "id": "P6-004",
+      "description": "Authority and worker boundaries",
+      "source": "intent.md#validation-and-release-readiness",
+      "risk": "R3",
+      "acceptance": [
+        "Reject indirect branch destinations, unsafe seed files, forked or wrong-branch CI evidence and guest access to host secrets."
+      ],
+      "methods": [
+        "package-test"
+      ],
+      "tests": [
+        "internal/governance/merge_test.go#TestRejectRedirectedMerge",
+        "internal/artifact/file_test.go#TestPrivateKey",
+        "internal/governance/github_test.go#TestProtectedActions",
+        "internal/proof/guest_test.go#TestGuestIsolation"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-6.json"
+    },
+    {
+      "id": "P6-005",
+      "description": "Cohort reporting",
+      "source": "intent.md#validation-and-release-readiness",
+      "risk": "R2",
+      "acceptance": [
+        "Count stopped tasks once, retain unknown usage and include failed work in the numerator for cost per acceptance.",
+        "Exclude unsigned outcomes from acceptance. Refuse duplicates and missing or incomplete workflows."
+      ],
+      "methods": [
+        "end-to-end",
+        "black-box"
+      ],
+      "tests": [
+        "e2e/phase6_contract_test.go#TestPhase6ContractBenchmark",
+        "internal/measurement/benchmark_test.go#TestCohort",
+        "internal/measurement/benchmark_test.go#TestRejectedVerificationPreservesTurn"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-6.json"
+    },
+    {
+      "id": "P6-006",
+      "description": "Reproducible distribution and protected publication",
+      "source": "intent.md#validation-and-release-readiness",
+      "risk": "R3",
+      "acceptance": [
+        "Rebuild both static Linux packages identically and reject wrong identities, missing trials and archive tampering.",
+        "Require a protected tag and branch, independently approved release checksums and live observations, successful protected CI and a build attestation before publication."
+      ],
+      "methods": [
+        "end-to-end",
+        "black-box"
+      ],
+      "tests": [
+        "scripts/test-release.sh",
+        ".github/workflows/release.yml"
+      ],
+      "status": "publication_unverified",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-13-phase-6.json"
     }
   ]
 }

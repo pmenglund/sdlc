@@ -23,7 +23,7 @@ type gateFlags struct {
 
 func (g *gateFlags) register(fs *flag.FlagSet) {
 	switch name := fs.Name(); name {
-	case "evidence", "accept", "endorse", "merge", "report":
+	case "evidence", "accept", "endorse", "merge", "report", "benchmark":
 		gate := &g.gate
 		fs.StringVar(&gate.PolicyPath, "policy", "", "external trusted policy")
 		fs.StringVar(&gate.Pin, "pin", "", "externally approved policy SHA-256")
@@ -68,7 +68,7 @@ func (g *gateFlags) register(fs *flag.FlagSet) {
 	default:
 		return
 	}
-	g.enabled = fs.Name() != "report"
+	g.enabled = fs.Name() != "report" && fs.Name() != "benchmark"
 }
 
 func (g *gateFlags) revisions(fs *flag.FlagSet) {

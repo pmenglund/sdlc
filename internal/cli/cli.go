@@ -34,6 +34,9 @@ const usage = `Usage: sdlc <command> [--format text|json]
   status      Show workflow state and history (--id NAME)
   cancel      Stop an active or idle workflow (--id NAME)
 
+  export      Assemble a verified candidate for review (--id NAME --out DIR)
+  benchmark   Aggregate stopped workflows (--ids ID,ID,...)
+
   generate    Generate an independent suite from an external specification
   check       Check exact Git revisions against a pinned black-box suite
 
@@ -67,6 +70,7 @@ const (
 )
 
 type report struct {
+	Benchmark      *measurement.Benchmark  `json:"benchmark,omitempty"`
 	Metrics        *measurement.Metrics    `json:"metrics,omitempty"`
 	Comparison     *measurement.Comparison `json:"comparison,omitempty"`
 	Audit          *measurement.Audit      `json:"audit,omitempty"`
@@ -85,7 +89,12 @@ type report struct {
 	Workflow       *workflow.Snapshot      `json:"workflow,omitempty"`
 }
 
+var releaseVersion string
+
 func version() string {
+	if releaseVersion != "" {
+		return releaseVersion
+	}
 	if info, ok := debug.ReadBuildInfo(); ok && strings.HasPrefix(info.Main.Version, "v") {
 		return info.Main.Version
 	}

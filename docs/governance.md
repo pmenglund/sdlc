@@ -4,7 +4,7 @@ The trusted coordinator supplies a separately reviewed binary, external [policy]
 
 ## Trust configuration
 
-Use operator-owned private directories outside the checkout. Never commit private seeds, store them under the workflow root or expose them to build and test processes. Issue one Ed25519 keypair per role with an approved key management tool. Provision each signer separately with a file containing its 32-byte seed in hex. Provision the coordinator with the matching **public** keys only. The CLI accepts lowercase hex public keys. Rotate a key by independently approving a new policy and invalidating old signatures.
+Use operator-owned private directories outside the checkout. Keep the seed in a regular file owned by the signer with mode 0400 or 0600 and only one hard link. The open file descriptor is checked before reading. Never commit private seeds, store them under the workflow root or expose them to build and test processes. Issue one Ed25519 keypair per role with an approved key management tool. Provision each signer separately with a file containing its 32-byte seed in hex. Provision the coordinator with the matching **public** keys only. The CLI accepts lowercase hex public keys. Rotate a key by independently approving a new policy and invalidating old signatures.
 
 The example below shows the shape. Replace all placeholders with approved values. Do not derive trust pins from the candidate during a job.
 
@@ -21,6 +21,7 @@ The example below shows the shape. Replace all placeholders with approved values
     "digest": "<sha256 of approved workflow>",
     "github": {
       "repository": "example/checkout",
+      "branch": "main",
       "job": "go",
       "steps": ["Run Go gates independently of the candidate verifier"]
     }
@@ -89,8 +90,8 @@ sdlc accept --base "$base" --revision "$revision" --suite "$suite" \
   --signature "$ci_sig" --signature "$human_sig" --run-id "$run_id"
 ```
 
-When `ci.github` is present, the coordinator additionally queries GitHub's Actions API for the named repository, successful push run on the exact SHA and workflow path, active workflow and a single successful latest job with every named step completed successfully. It rejects partial job listings, redirects and service errors. Provide a read-only `SDLC_GITHUB_TOKEN` on the trusted coordinator for private repositories. Without `ci.github` omit `--run-id`. The signed CI issuer is then the external authority on job execution. Disabling CI in policy always blocks.
+When `ci.github` is present, the coordinator additionally queries GitHub's Actions API for the named repository, successful push run on the exact SHA and workflow path, active workflow and a single successful latest job with every named step completed successfully. Set `ci.github.branch` to bind the push to both the configured source repository and the exact branch. Omitting it retains the older revision-only behavior. The coordinator rejects partial job listings, redirects and service errors. Provide a read-only `SDLC_GITHUB_TOKEN` on the trusted coordinator for private repositories. Without `ci.github` omit `--run-id`. The signed CI issuer is then the external authority on job execution. Disabling CI in policy always blocks.
 
-4. `accept` does not move a ref. `merge` takes the same inputs, revalidates everything and requires an independently pinned `merge` object containing `enabled: true`, `bare_repository` (an absolute path) and `branch`. The approved **bare** integration repository must already contain the two commits. An atomic `git update-ref` advances the branch from the exact approved base only when it is an ancestor of the target. A stale branch fails. The command performs no fetch, push, remote configuration or hosted pull request merge.
+4. `accept` does not move a ref. `merge` takes the same inputs, revalidates everything and requires an independently pinned `merge` object containing `enabled: true`, `bare_repository` (an absolute path) and `branch`. The approved **bare** integration repository must already contain the two commits. An atomic `git update-ref` advances the branch from the exact approved base only when it is an ancestor of the target. The directory must be the canonical bare repository root without symlinks. A stale tip or symbolic branch fails. The ref update uses `--no-deref` to avoid redirecting the write. The command performs no fetch, push, remote configuration or hosted pull request merge.
 
 Run `go test -count=1 -run '^TestTrustedDecision$' -v ./e2e` for a completely local exercise with disposable keys and a bare repository. Run `go test -count=1 -run '^TestProtectedActions$' -v ./internal/governance` for simulated API denials, disabled workflows, skipped steps and bad revisions.

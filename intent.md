@@ -52,6 +52,17 @@ The local workflow takes an operator-supplied task, policy and existing tests. I
 | P5-001 | Report failed attempts, measured durations, usage and estimates. Export bounded OTLP traces and leave unavailable cost denominators unknown. |
 | P5-002 | Stage matched replays with explicit model and effort settings, compare results against a prior quality threshold and record sampled review outcomes. |
 
+## Validation and release readiness
+
+| ID | Observable behavior |
+| --- | --- |
+| P6-001 | Run the same five synthetic trials offline or with explicit permission on a dedicated live Codex worker. Surface denials and record usage without retaining private session content. |
+| P6-002 | Export only a verified pending snapshot and exercise a downstream change through remediation, signed approval and an authorized local fast-forward. |
+| P6-003 | Verify this project with a previous verifier and replay its implementation change through a disposable workflow. |
+| P6-004 | Reject leaked worker credentials, redirected integration refs, unsafe signing keys and mismatched protected CI sources. |
+| P6-005 | Measure selected workflows including failed and blocked tasks. Preserve unknown costs and require independent evidence for acceptance. |
+| P6-006 | Build repeatable versioned Linux packages and require independent approval, live evidence and provenance before publishing. |
+
 ## Release constraints
 
 A durable workflow must establish independent criteria before substantive implementation. A regression must fail on the original source for the intended behavior. Compare refactors to an unchanged baseline. Record impossible baselines and require an authorized exception. Protect tests, policy, evidence and credentials with separate identities. Enforce transitions, bounded retries, cancellation and recovery outside agents. Escalate model effort only after a classified implementation failure. Never use escalation to overcome an authorization decision.

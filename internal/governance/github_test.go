@@ -15,8 +15,8 @@ func (f fixtureTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 func TestProtectedActions(t *testing.T) {
 	t.Setenv("SDLC_GITHUB_TOKEN", "")
 	const path = ".github/workflows/verify.yml"
-	gh := GitHub{Repository: "fixture/project", Job: "go", Steps: []string{"Verify"}}
-	for _, found := range []string{"ok", "disabled", "wrong revision", "skipped", "missing", "denied"} {
+	gh := GitHub{Repository: "fixture/project", Job: "go", Branch: "main", Steps: []string{"Verify"}}
+	for _, found := range []string{"ok", "disabled", "wrong revision", "skipped", "missing", "denied", "other branch", "fork"} {
 		t.Run(found, func(t *testing.T) {
 			count := 0
 			client := fixtureTransport(func(req *http.Request) (*http.Response, error) {
@@ -29,9 +29,15 @@ func TestProtectedActions(t *testing.T) {
 				code := 200
 				switch req.URL.Path {
 				case root + "runs/45":
-					data = `{"id":45,"workflow_id":8,"head_sha":"abc","event":"push","path":".github/workflows/verify.yml","status":"completed","conclusion":"success"}`
+					data = `{"id":45,"workflow_id":8,"head_branch":"main","head_repository":{"full_name":"fixture/project"},"head_sha":"abc","event":"push","path":".github/workflows/verify.yml","status":"completed","conclusion":"success"}`
 					if found == "wrong revision" {
 						data = strings.Replace(data, "abc", "other", 1)
+					}
+					if found == "other branch" {
+						data = strings.Replace(data, "main", "test", 1)
+					}
+					if found == "fork" {
+						data = strings.Replace(data, "fixture/project", "other/project", 1)
 					}
 					if found == "denied" {
 						code = 403

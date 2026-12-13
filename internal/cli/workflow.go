@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/pmenglund/sdlc/internal/agent/codex"
@@ -72,12 +73,20 @@ func (f *workflowFlags) register(fs *flag.FlagSet) {
 		fs.StringVar(&f.strategy.RetryModel, "retry-model", "", "optional trial model for retries")
 		fs.StringVar(&f.strategy.RetryReasoning, "retry-reasoning", "", "optional higher retry effort")
 		fs.Float64Var(&f.strategy.Price, "usd-per-million", -1, "override the original price for this trial")
+	case "export":
+		fs.StringVar(&f.review, "out", "", "new directory under a private external parent")
+	case "benchmark":
+		fs.StringVar(&f.other, "ids", "", "comma-separated workflow IDs (1–100)")
+		fs.StringVar(&f.id, "accepted-id", "", "selected ID to bind to supplied signed acceptance evidence")
+		fs.Float64Var(&f.additional, "additional-usd", -1, "external costs for the entire cohort")
 	case "status", "cancel":
 	default:
 		return
 	}
 	f.enabled = true
-	fs.StringVar(&f.id, "id", "", "workflow name (required)")
+	if fs.Name() != "benchmark" {
+		fs.StringVar(&f.id, "id", "", "workflow name (required)")
+	}
 	fs.StringVar(&f.root, "state-dir", "", "absolute private directory (default ~/.local/state/sdlc)")
 }
 
@@ -112,6 +121,13 @@ func (f workflowFlags) execute(ctx context.Context, r *report) int {
 		r.Workflow, err = engine.Replay(ctx, f.id, f.other, f.strategy)
 	case "report", "audit", "compare":
 		return f.measure(ctx, r, engine)
+	case "benchmark":
+		err = f.benchmark(ctx, r, engine)
+	case "export":
+		r.Digest, err = engine.Export(ctx, f.id, f.review)
+		if err == nil {
+			r.Message = "Exported verified source " + r.Digest + " for review"
+		}
 	case "status":
 		r.Workflow, err = engine.Status(f.id)
 	case "cancel":
@@ -121,9 +137,13 @@ func (f workflowFlags) execute(ctx context.Context, r *report) int {
 	}
 	if err != nil {
 		r.Message = err.Error()
-		if errors.Is(err, context.Canceled) {
+		if errors.Is(err, context.Canceled) || ctx.Err() != nil {
 			r.Status = verification.Cancelled
 			return cancelled
+		}
+		if r.Command == "export" || r.Command == "benchmark" {
+			r.Status = "blocked"
+			return execution
 		}
 		return invalid
 	}
@@ -159,15 +179,8 @@ func (f workflowFlags) measure(ctx context.Context, r *report, engine workflow.E
 	switch r.Command {
 	case "report":
 		m := measurement.Summarize(w)
-		a := f.approval
-		if a.RunID != 0 || a.Evidence != "" || a.PolicyPath != "" || a.Suite != "" || a.Revision != "" || a.Base != "" || a.Pin != "" || len(a.Signatures) > 0 {
-			child, cancel := context.WithTimeout(ctx, 5*time.Minute)
-			defer cancel()
-			var stmt *governance.Statement
-			stmt, err = a.Decide(child, false)
-			if err == nil {
-				err = m.Bind(w, stmt.Proof)
-			}
+		if f.hasDecision() {
+			err = f.bind(ctx, w, &m)
 		}
 		if f.additional != -1 && err == nil {
 			err = m.IncludeExternal(f.additional)
@@ -203,4 +216,67 @@ func (f workflowFlags) measure(ctx context.Context, r *report, engine workflow.E
 	}
 	r.Status = verification.Passed
 	return ok
+}
+
+func (f workflowFlags) hasDecision() bool {
+	a := f.approval
+	return a.RunID != 0 || a.Evidence != "" || a.PolicyPath != "" || a.Suite != "" || a.Revision != "" || a.Base != "" || a.Pin != "" || len(a.Signatures) > 0
+}
+
+func (f workflowFlags) bind(ctx context.Context, w *workflow.Snapshot, m *measurement.Metrics) error {
+	child, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
+	stmt, err := f.approval.Decide(child, false)
+	if err != nil {
+		return err
+	}
+	return m.Bind(w, stmt.Proof)
+}
+
+func (f workflowFlags) benchmark(ctx context.Context, r *report, engine workflow.Engine) error {
+	if strings.Count(f.other, ",") >= 100 || f.other == "" {
+		return errors.New("provide 1–100 workflow IDs")
+	}
+	if f.hasDecision() != (f.id != "") {
+		return errors.New("provide --accepted-id together with signed evidence")
+	}
+	var rows []measurement.Metrics
+	var selected *workflow.Snapshot
+	for id := range strings.SplitSeq(f.other, ",") {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		w, err := engine.Status(id)
+		if err != nil {
+			return err
+		}
+		rows = append(rows, measurement.Summarize(w))
+		if w.ID == f.id {
+			selected = w
+		}
+	}
+	var external *float64
+	if f.additional != -1 {
+		external = &f.additional
+	}
+	if f.id != "" {
+		if selected == nil {
+			return errors.New("--accepted-id must be in --ids")
+		}
+		for i := range rows {
+			if rows[i].ID == f.id {
+				if err := f.bind(ctx, selected, &rows[i]); err != nil {
+					return err
+				}
+				break
+			}
+		}
+	}
+	b, err := measurement.Aggregate(rows, external)
+	if err != nil {
+		return err
+	}
+	r.Benchmark = b
+	r.Message = fmt.Sprintf("%d tasks  %d accepted  %d pending  %d failed  %d blocked  %d cancelled  %d retries  %d/%d verified", b.Tasks, b.Accepted, b.Pending, b.Failed, b.Blocked, b.Cancelled, b.Retries, b.Verified, b.Total)
+	return nil
 }

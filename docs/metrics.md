@@ -53,3 +53,24 @@ An unknown price, unobserved count or zero denominator makes the corresponding a
 Capture immutable starting source, task, approved registry, protected suite, policy and framework versions, environment image, model, effort, role configuration, recorded results and pricing. Pair trials on identical inputs. Randomize order, repeat where variability matters and publish quality, cost and uncertainty together. Do not reward weaker checks.
 
 `report --otlp` writes a bounded OpenTelemetry JSON trace request with one workflow span and one span per recorded operation. It emits no prompts, raw tool messages, source, model reasoning or filesystem paths. The operator controls collection and transport. Keep raw prompts and source out of metrics. Use bounded labels, quotas, retention windows and access controls. Redact before collection and delete temporary worker output after export. No long-term evidence store is provided today.
+
+## Benchmark a cohort
+
+Specify 1–100 distinct, stopped workflow IDs from a single project and state directory. Include failures, cancellations and authorization stops in the selection. A duplicate, absent or unfinished workflow blocks the report with exit 3. Unselected runs have no effect.
+
+```sh
+sdlc benchmark --ids reference,trial --state-dir "$state" --format=json
+```
+
+The `benchmark` result counts each workflow once and sums attempts, retries, failed checks, execution errors, elapsed and busy milliseconds. Durations sum the individual observations and may overlap in wall-clock time. Verification rate is the fraction of observed requirement instances that passed, when a baseline supplied a denominator. Completed agent usage survives rejection of a protected input during verification. An unresolved effect leaves its costs unknown.
+
+An acceptance requires the same signed inputs as `accept` and an explicit `--accepted-id` in the cohort. The CLI reproduces the decision against the current clean HEAD and matches the exact source, verifier, program and suite. It can bind one decision in a single invocation. Other verified candidates count as pending. To compare independently accepted revisions, reproduce a report per checkout as the [downstream trials](phase-6.md) do. Keep each acceptance associated with its own input digest.
+
+```sh
+sdlc benchmark --ids reference,trial --accepted-id trial --state-dir "$state" \
+  --policy "$policy" --pin "$policy_sha" --base "$base" --revision "$revision" \
+  --suite "$suite" --evidence "$evidence" --signature "$ci_sig" \
+  --additional-usd "$total_review_and_ci_cost" --format=json
+```
+
+The example assumes an R1 automatic acceptance policy. Include all other required signatures and the protected run ID when configured. Acceptance rate divides bound acceptances by selected tasks. The cost per acceptance is total model, worker and externally reported spending across all selected workflows divided by bound acceptances. Missing rates, incomplete usage, missing external spending or zero acceptances omit the affected estimate. Supply external spending once per cohort.

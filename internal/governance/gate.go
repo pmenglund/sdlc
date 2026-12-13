@@ -1,6 +1,7 @@
 package governance
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"encoding/hex"
@@ -233,16 +234,20 @@ func (g Gate) Endorse(role, keyPath, confirm, checks, out string) (string, error
 	} else if checks != "" {
 		return "", errors.New("only CI confirms check results")
 	}
-	secret, err := artifact.Read(keyPath)
+	secret, err := artifact.ReadSecret(keyPath)
 	if err != nil {
 		return "", err
 	}
 	defer clear(secret)
-	seed, err := hex.DecodeString(strings.TrimSpace(string(secret)))
-	if err != nil || len(seed) != ed25519.SeedSize {
+	seed := make([]byte, ed25519.SeedSize)
+	defer clear(seed)
+	secret = bytes.TrimSpace(secret)
+	if len(secret) != hex.EncodedLen(len(seed)) {
 		return "", errors.New("expected hex Ed25519 seed")
 	}
-	defer clear(seed)
+	if _, err := hex.Decode(seed, secret); err != nil {
+		return "", errors.New("expected hex Ed25519 seed")
+	}
 	key := ed25519.NewKeyFromSeed(seed)
 	defer clear(key)
 	if hex.EncodeToString(key.Public().(ed25519.PublicKey)) != p.Keys[role] {
@@ -343,10 +348,28 @@ func (g Gate) advance(ctx context.Context, target Merge) error {
 		return errors.New("no approved local merge destination")
 	}
 	ref := "refs/heads/" + target.Branch
-	for i, args := range [][]string{{"rev-parse", "--is-bare-repository"}, {"check-ref-format", ref}, {"merge-base", "--is-ancestor", g.Base, g.Revision}, {"update-ref", ref, g.Revision, g.Base}} {
-		out, err := runner.Run(ctx, target.Bare, "git", append([]string{"--no-replace-objects"}, args...)...)
-		if err != nil || out.Truncated || *out.ExitCode != 0 || i == 0 && out.Stdout != "true\n" {
-			return errors.New("cannot fast-forward approved bare repository at expected base")
+	real, err := filepath.EvalSymlinks(target.Bare)
+	if err != nil || real != target.Bare {
+		return errors.New("merge destination must be canonical without links")
+	}
+	git := func(args ...string) (runner.Result, error) {
+		return runner.Run(ctx, target.Bare, "git", append([]string{"--no-replace-objects"}, args...)...)
+	}
+	for _, check := range []struct {
+		args   []string
+		code   int
+		output string
+	}{
+		{[]string{"rev-parse", "--is-bare-repository"}, 0, "true\n"},
+		{[]string{"rev-parse", "--absolute-git-dir"}, 0, target.Bare + "\n"},
+		{[]string{"check-ref-format", ref}, 0, ""},
+		{[]string{"symbolic-ref", "-q", ref}, 1, ""},
+		{[]string{"merge-base", "--is-ancestor", g.Base, g.Revision}, 0, ""},
+		{[]string{"update-ref", "--no-deref", ref, g.Revision, g.Base}, 0, ""},
+	} {
+		out, err := git(check.args...)
+		if err != nil || out.Truncated || *out.ExitCode != check.code || out.Stdout != check.output {
+			return errors.New("cannot fast-forward approved direct branch in bare repository at expected base")
 		}
 	}
 	return nil

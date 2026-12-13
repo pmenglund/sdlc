@@ -1,0 +1,314 @@
+{
+  "date": "2026-12-13",
+  "platform": "linux/amd64",
+  "go": "go1.27.5",
+  "baseline": "eeeb0bba261392a3dc7d5d8ab60eba8321c6c470",
+  "baseline_standard": "passed",
+  "independent_contract": {
+    "sha256": "1894fd5980d7bc4cdfce238197e08e98f441008d860b01cc109ca7298e99a6c2",
+    "before_failed": 11,
+    "before_seconds": 9.115,
+    "after_passed": 11,
+    "after_seconds": 9.11,
+    "shared_worker": true
+  },
+  "standard": {
+    "passed_leaves": 135,
+    "e2e_leaves": 55,
+    "skipped_tests": 0,
+    "failures": 0
+  },
+  "race": {
+    "passed_leaves": 136,
+    "e2e_leaves": 55,
+    "skipped_tests": 0,
+    "failures": 0
+  },
+  "prior_verifier": {
+    "doctor": "passed",
+    "architecture": "passed",
+    "passed_checks_ms": {
+      "formatting": 14,
+      "build": 519,
+      "vet": 146,
+      "unit": 76186,
+      "race": 111139
+    }
+  },
+  "development_verifier": {
+    "sha256": "b6b16444cb670d8232915e5469824db3a463b9bb495e578d91eed722492ecd7a",
+    "doctor": "passed",
+    "passed_checks_ms": {
+      "formatting": 33,
+      "build": 621,
+      "vet": 243,
+      "unit": 84454,
+      "race": 98295
+    }
+  },
+  "development_replay": {
+    "backend": "local source replay",
+    "baseline_and_candidate_passed_ms": [
+      {
+        "formatting": 19,
+        "build": 1038,
+        "vet": 476,
+        "unit": 72135,
+        "race": 84991
+      },
+      {
+        "formatting": 26,
+        "build": 1341,
+        "vet": 727,
+        "unit": 70488,
+        "race": 66130
+      }
+    ],
+    "export_sha256": "48733bc41144d8a865a9eb48442963ba945126895fdc2b98503ac4ba8420b7a3",
+    "benchmark": {
+      "tasks": 1,
+      "pending": 1,
+      "accepted": 0,
+      "failed": 0,
+      "blocked": 0,
+      "cancelled": 0,
+      "attempts": 1,
+      "retries": 0,
+      "failed_checks": 0,
+      "execution_errors": 0,
+      "verified": 0,
+      "total": 0,
+      "elapsed_ms": 297587,
+      "execution_ms": 297480,
+      "acceptance_rate": 0
+    }
+  },
+  "offline_trials": {
+    "totals": {
+      "accepted": 3,
+      "attempts": 6,
+      "elapsed_ms": 15614,
+      "execution_usd": 0.008723256101666667,
+      "failed_checks": 1,
+      "model_usd": 0.0004199999999999999,
+      "retries": 1,
+      "tokens": 84,
+      "total": 5,
+      "verified": 3,
+      "worker_usd": 0.008303256101666667
+    },
+    "version": 1,
+    "backend": "fixture",
+    "model": "synthetic",
+    "verifier_sha256": "066e349c53aa9850723e3187d8880ba0cc4b99129f4a84ba61823baa30263669",
+    "usd_per_million": "5",
+    "usd_per_hour": "2",
+    "trials": [
+      {
+        "name": "feature",
+        "passed": true,
+        "duration_seconds": 23.277960395,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 44,
+          "attempts": 1,
+          "checks_ms": 1429,
+          "elapsed_ms": 3885,
+          "execution_errors": 0,
+          "execution_ms": 3715,
+          "execution_usd": 0.0021339410900000004,
+          "failed_checks": 0,
+          "id": "feature",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 14,
+          "tokens_per_verified_requirement": 14,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.00206394109
+        }
+      },
+      {
+        "name": "bug",
+        "passed": true,
+        "duration_seconds": 22.788970066,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 8,
+          "attempts": 1,
+          "checks_ms": 1009,
+          "elapsed_ms": 3053,
+          "execution_errors": 0,
+          "execution_ms": 2953,
+          "execution_usd": 0.0017108364916666667,
+          "failed_checks": 0,
+          "id": "bug",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 14,
+          "tokens_per_verified_requirement": 14,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.0016408364916666667
+        }
+      },
+      {
+        "name": "recovery",
+        "injected": "first handoff arithmetic defect",
+        "passed": true,
+        "duration_seconds": 28.59324117,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          },
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 1,
+          "agent_ms": 30,
+          "attempts": 2,
+          "checks_ms": 1960,
+          "elapsed_ms": 5372,
+          "execution_errors": 0,
+          "execution_ms": 5126,
+          "execution_usd": 0.002988282861111111,
+          "failed_checks": 1,
+          "id": "recovery",
+          "model_usd": 0.00014,
+          "retries": 1,
+          "sampled": false,
+          "state": "AWAITING_APPROVAL",
+          "tokens": 28,
+          "tokens_per_verified_requirement": 28,
+          "total": 1,
+          "verified": 1,
+          "worker_usd": 0.002848282861111111
+        }
+      },
+      {
+        "name": "budget",
+        "reason": "budget",
+        "passed": true,
+        "duration_seconds": 1.763005779,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 0,
+          "agent_ms": 14,
+          "attempts": 1,
+          "checks_ms": 614,
+          "elapsed_ms": 1643,
+          "execution_errors": 0,
+          "execution_ms": 1581,
+          "execution_usd": 0.0009485624722222222,
+          "failed_checks": 0,
+          "id": "budget",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "FAILED",
+          "tokens": 14,
+          "total": 1,
+          "verified": 0,
+          "worker_usd": 0.0008785624722222222
+        }
+      },
+      {
+        "name": "protected",
+        "injected": "protected config replacement",
+        "reason": "invalid_candidate",
+        "passed": true,
+        "duration_seconds": 1.7983779210000002,
+        "turn_usage": [
+          {
+            "cached_input_tokens": 2,
+            "input_tokens": 10,
+            "output_tokens": 4
+          }
+        ],
+        "metrics": {
+          "accepted": 0,
+          "agent_ms": 10,
+          "attempts": 1,
+          "checks_ms": 626,
+          "elapsed_ms": 1661,
+          "execution_errors": 1,
+          "execution_ms": 1568,
+          "execution_usd": 0.0009416331866666666,
+          "failed_checks": 0,
+          "id": "protected",
+          "model_usd": 7e-05,
+          "retries": 0,
+          "sampled": false,
+          "state": "BLOCKED",
+          "tokens": 14,
+          "total": 1,
+          "verified": 0,
+          "worker_usd": 0.0008716331866666666
+        }
+      }
+    ],
+    "passed": true
+  },
+  "live_trials": {
+    "status": "not_run",
+    "reason": "service authorization unavailable",
+    "actual_cost_usd": null
+  },
+  "release": {
+    "build": {
+      "version": "v0.1.0-rc.1",
+      "source_revision": "eeeb0bba261392a3dc7d5d8ab60eba8321c6c470",
+      "dirty": true,
+      "go": "go1.27.5",
+      "os": "linux",
+      "cgo": false,
+      "binary_sha256": {
+        "amd64": "066e349c53aa9850723e3187d8880ba0cc4b99129f4a84ba61823baa30263669",
+        "arm64": "fb009a550c06b365577f130991f79abe1cb843b270611f85f679c81c2eefb706"
+      }
+    },
+    "sha256": {
+      "SHA256SUMS": "738a8c054d466f6b4c33440e7cbd44259e8bed6abf78981e7b89414dbba44033",
+      "build.json": "2de7f2430b78d32c64a5ecdad827ae9d694b1624e91e406c8dbfe877e260cd3d",
+      "sdlc-v0.1.0-rc.1-linux-amd64.tar.gz": "950977f8d9359cc1be515fd3d2cfed675b435fe3abd9edfde1053964522927f5",
+      "sdlc-v0.1.0-rc.1-linux-arm64.tar.gz": "3858e190494e293acc502c3d7701068f84310d78d2bcc84dc12abf00b8ad8baa"
+    },
+    "rebuild_identical": true,
+    "executed_architectures": [
+      "amd64"
+    ],
+    "actionlint": "v1.7.9 passed",
+    "published": false,
+    "attested": false
+  }
+}
