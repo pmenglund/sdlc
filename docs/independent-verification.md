@@ -14,7 +14,7 @@ cat > "$private/spec.json" <<'JSON'
   "requirements": [{
     "id": "PRICE-1",
     "description": "Print the cost of three items at 125 cents each.",
-    "source": "intent.md",
+    "source": "INTENT.md",
     "risk": "R1",
     "cases": [{"id":"total","args":[],"baseline_stdout":"128\n","stdout":"375\n"}]
   }]

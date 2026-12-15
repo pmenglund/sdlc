@@ -23,7 +23,7 @@
     "e2e/telemetry_test.go": "6397f11ec538a5d41dad04894a120572e2bf98370f8ad23d616fb666855ce950",
     "e2e/workflow_test.go": "a869f036d7d3cd9d649b5c603dae87d2a40bf56d11f112c3433bb299e60348fa",
     "go.mod": "600fd730c099ebbd6dd71fdeb15b0ea099e13cf3dd3ac2ae400b203b5ef50d42",
-    "intent.md": "33d84b65907dc14d3fe15949483fad1d95c129731c911283ccafedea6ae9a624",
+    "INTENT.md": "33d84b65907dc14d3fe15949483fad1d95c129731c911283ccafedea6ae9a624",
     "internal/agent/agent.go": "053a4a65b2417c9d3eba1b4a4e0a1d35eff93c79c1f08e5e954458d177a11af1",
     "internal/agent/codex/codex.go": "7bf775250f87f78d595ffe0b86e7b0b47bf94dba106b5f017e98b791985790c8",
     "internal/agent/codex/codex_test.go": "9bebcfb95c130a5acd241f3b45a558782eb1cc0a15eefa65f38eac0db3f19b34",

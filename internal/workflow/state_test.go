@@ -14,7 +14,7 @@ import (
 
 func testPlan() Plan {
 	return Plan{ID: "task", Created: time.Now().UTC(), Original: "original",
-		Options: Options{Intent: "intent.md", MaxAttempts: 2, MaxEvents: 64, MaxConcurrent: 1, Timeout: time.Minute, AgentTimeout: time.Second, Reasoning: "medium", BackendVersion: "v1", MaxBytes: 10000},
+		Options: Options{Intent: "INTENT.md", MaxAttempts: 2, MaxEvents: 64, MaxConcurrent: 1, Timeout: time.Minute, AgentTimeout: time.Second, Reasoning: "medium", BackendVersion: "v1", MaxBytes: 10000},
 		Policy:  config.Config{Version: 1, Required: []string{"formatting", "build", "vet", "unit"}, TimeoutSeconds: 10}}
 }
 

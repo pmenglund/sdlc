@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-12",
+  "requirement": "P1-010",
+  "baseline": "de1cde67ed90682afc237eecc76d813a2759fdf8",
+  "script_sha256": "2c48a34d375cfde2c7ef41984a4ad3368f8abb25f5fd20743909cee9343ba154",
+  "black_box": {
+    "shared_checkout_and_host": true,
+    "separate_test_author": true,
+    "path": "e2e/sample_test.go",
+    "before_implementation_sha256": "6bd0a856934684c7731e33174fbdca21b3f98615b64c93626ccaa8e43d507d77",
+    "with_cleanup_test_sha256": "804ce6a7d183691bb70085812372ec5de15c840815a9869a5fe93ee8fddd35bb"
+  },
+  "sample": {
+    "main_exit": 0,
+    "broken_exit": 1,
+    "failed_check": "unit",
+    "actual_cents": 128,
+    "expected_cents": 375,
+    "restored_main_exit": 0
+  },
+  "test_count_method": "go test -json pass events with a Test field, including parent tests and subtests",
+  "hosts": [
+    {
+      "platform": "darwin/arm64",
+      "go": "go1.27.1",
+      "standard": { "passed": 136, "failed": 0, "skipped": 0, "e2e_seconds": 59.874 },
+      "race": { "passed": 137, "failed": 0, "skipped": 0, "e2e_seconds": 54.860 },
+      "doctor": "passed",
+      "verify_ci_passed_ms": { "formatting": 29, "build": 398, "vet": 177, "unit": 53401, "race": 54170 }
+    },
+    {
+      "platform": "linux/arm64",
+      "go": "go1.27.5",
+      "image": "golang@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f",
+      "standard": { "passed": 193, "failed": 0, "skipped": 0, "e2e_seconds": 60.320 },
+      "race": { "passed": 194, "failed": 0, "skipped": 0, "e2e_seconds": 51.774 },
+      "doctor": "passed",
+      "verify_ci_passed_ms": { "formatting": 13, "build": 313, "vet": 167, "unit": 49764, "race": 51571 },
+      "sample_after_run_step": { "state": "IMPLEMENTING", "attempts": 0 }
+    }
+  ],
+  "independent_approval": false
+}

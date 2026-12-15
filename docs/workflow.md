@@ -4,7 +4,7 @@ The standalone `doctor` and `verify` commands perform one check sequence. Only `
 
 ## Inputs and candidate
 
-Run from the clean Git root of a Go module with a committed `.sdlc/config.json`, `go.mod` and `intent.md` (or `--intent path`). The intent must be nonempty UTF-8, at most 32 KiB. Supply a unique `--id` of 1–64 ASCII letters, digits, dots, underscores or hyphens starting with a letter or digit. Use the same project, ID and absolute `--state-dir` on every call. The state root defaults to `~/.local/state/sdlc`. It must be private, owned by the current user and outside the checkout. Use a local Linux filesystem supporting file locks, hard links, atomic rename and directory sync.
+Run from the clean Git root of a Go module with a committed `.sdlc/config.json`, `go.mod` and `INTENT.md` (or `--intent path`). The intent must be nonempty UTF-8, at most 32 KiB. Supply a unique `--id` of 1–64 ASCII letters, digits, dots, underscores or hyphens starting with a letter or digit. Use the same project, ID and absolute `--state-dir` on every call. The state root defaults to `~/.local/state/sdlc`. It must be private, owned by the current user and outside the checkout. Use a local Linux filesystem supporting file locks, hard links, atomic rename and directory sync.
 
 The plan fixes the commit, task, policy, backend settings and limits. Under the workflow ID the engine creates these files and directories.
 

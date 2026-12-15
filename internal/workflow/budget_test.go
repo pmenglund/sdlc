@@ -104,7 +104,7 @@ func (a *waitingAgent) Execute(ctx context.Context, req agent.Request) (agent.Re
 func TestAgentDeadline(t *testing.T) {
 	a := &waitingAgent{}
 	base := t.TempDir()
-	if err := os.WriteFile(filepath.Join(base, "intent.md"), []byte("task"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(base, "INTENT.md"), []byte("task"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	s := Snapshot{Plan: testPlan(), State: Implementing, InFlight: "implement-2", Attempts: 2, Tokens: new(int64(40))}

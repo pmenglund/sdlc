@@ -17,7 +17,7 @@ const pricingSpec = `{
   "requirements": [{
     "id": "PRICE-1",
     "description": "Print the price of three items at 125 cents each.",
-    "source": "intent.md",
+    "source": "INTENT.md",
     "risk": "R1",
     "cases": [{"id":"total","args":[],"stdout":"375\n","baseline_stdout":"128\n"}]
   }]
@@ -155,7 +155,7 @@ func gateProject(t *testing.T) project {
 	t.Helper()
 	p := newProject(t)
 	p.run(t, 0, "passed", "init")
-	p.write(t, "intent.md", "Print the price of three items at 125 cents each.\n")
+	p.write(t, "INTENT.md", "Print the price of three items at 125 cents each.\n")
 	return p
 }
 

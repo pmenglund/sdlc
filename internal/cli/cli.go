@@ -25,8 +25,9 @@ import (
 
 const validationUsage = `Usage: sdlc <command> [--format text|json]
 
-  onboard     Confirm project setup and check tools (--yes for automation)
-  init        Create .sdlc/config.json without overwriting
+  onboard     Confirm setup and offer skills (--yes for policy only, --yes --skills for both)
+  init        Create .sdlc/config.json without overwriting [--skills]
+  skills      Install missing files or refresh stock versions (skills install | skills update)
   doctor      Check configuration, module root and tool availability
   verify      Run required Go checks (--ci selects JSON)
   version     Show the installed sdlc version
@@ -35,7 +36,7 @@ const validationUsage = `Usage: sdlc <command> [--format text|json]
 const linuxUsage = `
   worker      Verify a clean commit in offline Docker (--image sha256:...)
   inspect     Summarize a workflow and suggest the next action (--id NAME)
-  plan        Snapshot a committed Go project and task (--id NAME [--intent intent.md])
+  plan        Snapshot a committed Go project and task (--id NAME [--intent INTENT.md])
   run         Start a plan (--id NAME [--step])
   resume      Continue at a durable checkpoint (--id NAME [--step])
   status      Show workflow state and history (--id NAME)
@@ -136,8 +137,11 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	fs := flag.NewFlagSet(r.Command, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	format := fs.String("format", "", "text or json")
-	var yes bool
+	var yes, withSkills bool
 	var image string
+	if r.Command == "init" || r.Command == "onboard" {
+		fs.BoolVar(&withSkills, "skills", false, "install the bundled intent, spec and plan skills in .agents/skills")
+	}
 	if r.Command == "onboard" {
 		fs.BoolVar(&yes, "yes", false, "confirm setup without prompting")
 	}
@@ -153,7 +157,12 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 	var gate gateFlags
 	gate.register(fs)
 	unsupported := runtime.GOOS != "linux" && (wf.enabled || gate.enabled || r.Command == "worker")
-	err := fs.Parse(args[1:])
+	flags := args[1:]
+	var action string
+	if r.Command == "skills" && len(flags) > 0 && !strings.HasPrefix(flags[0], "-") {
+		action, flags = flags[0], flags[1:]
+	}
+	err := fs.Parse(flags)
 	if errors.Is(err, flag.ErrHelp) && !unsupported {
 		fmt.Fprint(out, usage())
 		fs.SetOutput(out)
@@ -167,6 +176,8 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 		r.Message = r.Command + " requires Linux. Use sdlc verify for local validation."
 	case err != nil:
 		r.Message = err.Error()
+	case r.Command == "skills" && action != "install" && action != "update":
+		r.Message = "usage: sdlc skills install|update [--format text|json]"
 	case fs.NArg() != 0:
 		r.Message = "unexpected positional arguments"
 	case *format != "" && *format != "text" && *format != "json":
@@ -175,7 +186,9 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 		r.Message = "--ci requires JSON output"
 	default:
 		if r.Command == "onboard" {
-			code = r.onboard(ctx, yes, os.Stdin, diag)
+			code = r.onboard(ctx, yes, withSkills, os.Stdin, diag)
+		} else if r.Command == "skills" {
+			code = r.applySkills(ctx, action == "update")
 		} else if r.Command == "worker" {
 			code = r.worker(ctx, image)
 		} else if gate.enabled {
@@ -185,6 +198,9 @@ func Run(ctx context.Context, args []string, out, diag io.Writer) int {
 			code = wf.execute(ctx, &r)
 		} else {
 			code = r.execute(ctx)
+			if code == ok && r.Command == "init" && withSkills {
+				code = r.applySkills(ctx, false)
+			}
 		}
 	}
 	r.diagnostics(diag, ci)

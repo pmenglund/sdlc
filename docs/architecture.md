@@ -1,6 +1,6 @@
 # Architecture
 
-A project owns `intent.md` (behavior), `AGENTS.md` (guidance), and `.sdlc/` (local configuration and requirement records). The installed Go binary owns its minimum check set. An independent authority must own the acceptance suite, policy floor, approvals and published evidence.
+A project owns `INTENT.md` (behavior), `AGENTS.md` (guidance), and `.sdlc/` (local configuration and requirement records). The installed Go binary owns its minimum check set. An independent authority must own the acceptance suite, policy floor, approvals and published evidence.
 
 ## Execution paths
 
@@ -15,6 +15,7 @@ cmd/sdlc  -- signals, exit
         internal/measurement   -- matched trials, audits and OTLP traces
         internal/artifact      -- external JSON inputs and exclusive publication
         internal/config        -- initialize and validate local inputs
+        internal/skills        -- install bundled authoring files and preserve local edits
         internal/verification  -- ordered checks, per-check timeouts and verdicts
             internal/runner    -- argv, environment, bounded pipes and process groups
 ```
@@ -23,7 +24,9 @@ The CLI validates inputs before executing tools. Check implementations receive a
 
 Use a separate checkout per invocation. The working tree is live, and tests can change it. The process runner controls normal children on Linux and macOS. An external worker must control identity, network, filesystem, quotas and writable output. [Security assumptions](threat-model.md) determine where results are useful.
 
-The macOS CLI exposes local module validation only. It rejects worker, workflow and governance commands before dispatch. Linux workflows and independent evidence use `/proc/self/exe` to identify the running verifier. Candidate export also requires an exclusive Linux rename.
+The macOS CLI exposes module validation and repository skill installation. It rejects worker, workflow and governance commands before dispatch. Linux workflows and independent evidence use `/proc/self/exe` to identify the running verifier. Candidate export also requires an exclusive Linux rename.
+
+The [skill installer](../internal/skills/) checks fixed paths relative to pinned directories, rejects links and publishes complete files one at a time. A project directory lock coordinates installers. Avoid concurrent edits while updating. To ship a changed file, append its SHA-256 digest to the matching path in [stock.go](../internal/skills/stock.go), retaining earlier digests. The binary uses this history to recognize unedited files. A repository cannot nominate other paths or checksums for replacement.
 
 ## Workflow boundary
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDLC Plan"
+  short_description: "Turn a specification into an implementation plan"
+  default_prompt: "Use $sdlc-plan to create a grounded PLAN.md from the selected specification and present it for review."

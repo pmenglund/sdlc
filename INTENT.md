@@ -26,6 +26,7 @@ Work from the root of a single Go module on Linux or macOS. Never infer success 
 | P1-007 | Minimize inherited environment, avoid shell evaluation and expose the local trust assumptions. |
 | P1-008 | Demonstrate the full CLI lifecycle in a fresh Git repository. Detect a defect, accept the repaired behavior on recheck and preserve the downstream worktree. |
 | P1-009 | Run native setup, preflight and verification on macOS and Linux. Preserve check order, file safety, cancellation, temporary home isolation and the CLI result contract on each host. |
+| P1-010 | Create a disposable Go repository from this checkout in one command. Demonstrate a passing baseline, a specific unit failure and recovery using the same tests and policy. |
 
 ## Phase 2 contract
 
@@ -74,6 +75,7 @@ The local workflow takes an operator-supplied task, policy and existing tests. I
 | P7-004 | Exercise customer ID normalization, time zone rollover and CSV handling in fresh projects. Report signed outcomes, request counts, retries, latency and estimated cost separately from negative controls. |
 | P7-005 | Require pinned live controls and representative reports before publication. Verify provenance and version, source and binary digests on receipt. |
 | P7-006 | Obtain consent before initializing a Go module policy. Validate existing policy without replacement. Inspect workflow state and next steps without dispatch or path disclosure. |
+| P7-007 | Offer offline repository skills for drafting intent, specifications and plans on macOS and Linux. Install only by request, preserve local edits on update and include the same skills in the disposable sample. |
 
 ## Release constraints
 

@@ -41,7 +41,7 @@ func (f *workflowFlags) register(fs *flag.FlagSet) {
 		fs.Float64Var(&o.USDPerHour, "usd-per-hour", 0, "estimated worker price per active hour")
 		fs.StringVar(&o.Suite, "suite", "", "external independent suite for baseline and candidate")
 		fs.StringVar(&o.SuiteDigest, "digest", "", "approved suite SHA-256")
-		fs.StringVar(&o.Intent, "intent", "intent.md", "tracked task file relative to the project root")
+		fs.StringVar(&o.Intent, "intent", "INTENT.md", "tracked task file relative to the project root")
 		fs.IntVar(&o.MaxAttempts, "max-attempts", 2, "maximum implementation turns (1–10)")
 		fs.IntVar(&o.MaxEvents, "max-history-events", 64, "maximum journal entries (2–64)")
 		fs.IntVar(&o.MaxConcurrent, "max-concurrent", 1, "shared execution slots in this state directory (1–32)")

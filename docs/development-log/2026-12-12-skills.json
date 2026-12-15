@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-12",
+  "requirement": "P7-007",
+  "baseline": "de1cde67ed90682afc237eecc76d813a2759fdf8",
+  "baseline_local_sample": "P1-010",
+  "black_box": {
+    "shared_checkout_and_host": true,
+    "separate_test_author": true,
+    "path": "e2e/skills_test.go",
+    "before_implementation_sha256": "7011099156e2190cdc2b6081a881bd4f3ac1cf321e0d42008b69d14c78f7b9d8",
+    "sha256": "541c1590f20e26b6352688a9707a35a1c255b6a04e66742ed6d8ee224f028575"
+  },
+  "sample_script_sha256": "078a6bd840452f372316adae242662d181df56117825678b7d2b921e8bf8cf8f",
+  "offline_upgrade": {
+    "simulated_new_binary": true,
+    "installed_files": 9,
+    "different_instructions": 3,
+    "updated_instructions": 2,
+    "customized_instructions_preserved": 1,
+    "repeat_update_changes": 0
+  },
+  "codex_discovery": {
+    "platform": "darwin/arm64",
+    "cli": "0.174.0",
+    "method": "skills/list",
+    "enabled_repo_skills": ["sdlc-intent", "sdlc-spec", "sdlc-plan"],
+    "model_requests": 0
+  },
+  "post_review": {
+    "metadata_and_both_sample_branches": ["darwin/arm64", "linux/arm64"],
+    "regular_and_race": "passed",
+    "vet_with_codexskills_tag": "passed"
+  },
+  "test_count_method": "Full pre-review go test -json pass events with a Test field, including parent tests and subtests. Additional focused review checks are recorded separately.",
+  "hosts": [
+    {
+      "platform": "darwin/arm64",
+      "go": "go1.27.1",
+      "standard": { "passed": 163, "failed": 0, "skipped": 0, "e2e_seconds": 79.176 },
+      "race": { "passed": 164, "failed": 0, "skipped": 0, "e2e_seconds": 75.836 },
+      "doctor": "passed",
+      "verify_ci_passed_ms": { "formatting": 21, "build": 641, "vet": 159, "unit": 77092, "race": 69096 }
+    },
+    {
+      "platform": "linux/arm64",
+      "go": "go1.27.5",
+      "image": "golang@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f",
+      "standard": { "passed": 220, "failed": 0, "skipped": 0, "e2e_seconds": 53.545 },
+      "race": { "passed": 221, "failed": 0, "skipped": 0, "e2e_seconds": 52.896 },
+      "doctor": "passed",
+      "verify_ci_passed_ms": { "formatting": 12, "build": 275, "vet": 146, "unit": 49961, "race": 52433 },
+      "sample_after_run_step": { "state": "IMPLEMENTING", "attempts": 0 }
+    }
+  ],
+  "cross_build_only": ["darwin/amd64", "linux/amd64"],
+  "independent_approval": false
+}

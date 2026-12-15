@@ -4,7 +4,7 @@ A verification CLI for Go projects. Run the same required checks locally and in 
 
 An optional [local workflow](docs/workflow.md) can run a bounded Codex implementation turn in a separate candidate directory, verify its changes and stop for review. [Independent checks](docs/independent-verification.md) compare committed Go CLI behavior against external examples. A separate [governance gate](docs/governance.md) verifies signed decisions and can fast-forward an explicitly authorized bare repository.
 
-Start with `sdlc onboard` in a Go module. The [operator guide](docs/phase-7.md) covers offline Docker checks, workflow inspection, GitHub pull requests, live qualification and release verification.
+Try the [disposable sample repository](#try-a-passing-and-failing-example) or start with `sdlc onboard` in your own Go module. The [operator guide](docs/phase-7.md) covers offline Docker checks, workflow inspection, GitHub pull requests, live qualification and release verification.
 
 **Use trusted code or a disposable, isolated worker.** Go tests can execute arbitrary code as your user. Read [SECURITY.md](SECURITY.md) before checking a third-party project.
 
@@ -12,7 +12,7 @@ Start with `sdlc onboard` in a Go module. The [operator guide](docs/phase-7.md) 
 
 Build from source on **macOS or Linux** with **Go 1.27**, `go` and `gofmt` on PATH, and writable build and module caches. Linux CI pins Go 1.27.5. This repository enables the race detector, which requires a supported architecture, cgo and a C compiler. On macOS, install the Xcode Command Line Tools for Clang and Git.
 
-Both platforms support `onboard`, `init`, `doctor`, `verify` (including `--ci`) and `version`. Go checks target the host OS, so run them on both hosts for projects with platform-specific code. All other commands and release packages currently require Linux.
+Both platforms support `onboard`, `init`, [`skills`](#install-repository-skills), `doctor`, `verify` (including `--ci`) and `version`. Go checks target the host OS, so run them on both hosts for projects with platform-specific code. All other commands and release packages currently require Linux.
 
 The build uses pinned [wazero](go.mod) for capability-limited WebAssembly execution. Tests require Git. No Codex login is needed for verification or the default and offline test suites. Live implementation turns require a compatible Codex CLI.
 
@@ -41,9 +41,10 @@ sdlc verify --ci > verification.json
 
 | Command | Behavior |
 | --- | --- |
-| `onboard` | Confirm setup, preserve existing policy and check the Go tools. Pass `--yes` for unattended use. |
+| `onboard` | Confirm setup, preserve existing policy, check the Go tools and offer repository skills. Use `--yes` for unattended setup or `--yes --skills` to include skills. |
 | `worker` (Linux only) | Run required native checks in a network-disabled container from a clean, tracked revision using `--image sha256:…`. |
-| `init` | Create `.sdlc/config.json` exclusively. An existing file is preserved and the command returns 2. |
+| `init` | Create `.sdlc/config.json` exclusively. Add `--skills` to install repository skills. An existing policy stops initialization with exit 2. |
+| `skills install`, `skills update` | Install missing authoring files or refresh unmodified versions in `.agents/skills/`. |
 | `doctor` | Validate configuration and root module file, run `go version`, probe `gofmt` on empty input and check cgo when race is required. |
 | `verify` | Run formatting, build, vet, uncached unit tests and any configured race check. Stop at the first non-pass and mark the rest skipped. |
 | `version` | Print the binary version and build toolchain. |
@@ -59,9 +60,27 @@ All commands take `--format text` (default) or `--format json` after the command
 | 4 | Candidate checks passed and independent review is pending. |
 | 130 | Active check or workflow cancelled. |
 
+## Install repository skills
+
+Run `sdlc init --skills` when setting up a new project. For a project with an existing policy, run `sdlc skills install` from the project root. Both commands use files embedded in the binary. Installation works offline on macOS and Linux without a Codex login.
+
+The [bundle](internal/skills/bundle/) includes a `SKILL.md`, a Markdown template and Codex metadata for each skill. Review and commit the installed directories under `.agents/skills/` to share them with contributors. Installation leaves your personal skills and project documents alone.
+
+| In Codex | Result |
+| --- | --- |
+| `$sdlc-intent` | Clarify the problem and draft `INTENT.md`. |
+| `$sdlc-spec` | Turn accepted intent into a reviewable `SPEC.md` with testable criteria. |
+| `$sdlc-plan` | Turn an accepted specification into `PLAN.md` with implementation and validation steps. |
+
+After upgrading the CLI, run `sdlc skills update` and review the Git diff. The command restores missing bundle files and refreshes only files matching a known version for that path. It lists the local edits it preserved. Changes to unrelated files are outside its scope. Use `sdlc skills update --format json` for the same report in JSON.
+
+If installation fails after creating the policy, fix the reported path or permission problem and rerun `sdlc skills install`. Repeating installation fills gaps and leaves existing files untouched.
+
 ## Run a workflow
 
-Use an isolated Linux worker with Git, a trusted toolchain and a clean checkout. Commit the project configuration and a small, specific task in `intent.md` first. The existing suite must pass on that revision. For a different tracked task file use `plan --intent path`.
+Use an isolated Linux worker with Git, a trusted toolchain and a clean checkout. Commit the project configuration and a small, specific task in `INTENT.md` first. The existing suite must pass on that revision. The [sample repository](#try-a-passing-and-failing-example) includes both inputs on `main`.
+
+`sdlc plan` reads one committed task file (`INTENT.md` by default, or `--intent path`) and records [workflow state](docs/workflow.md#inputs-and-candidate) outside the checkout. For example, use `--intent PLAN.md` to select a committed implementation plan. The editable candidate excludes `.agents/`. Authoring skills confer no verification or approval rights.
 
 ```sh
 sdlc plan --id pricing-1 --max-attempts 2 --timeout 20m
@@ -99,16 +118,25 @@ See `sdlc <command> --help` for options. Use absolute paths in private directori
 
 ## Try a passing and failing example
 
-From this checkout with `sdlc` on PATH, copy the two standalone fixtures to a disposable directory. The first command should pass. The second should report a unit test failure and exit 1.
+From this checkout on macOS or Linux, run the [sample script](scripts/sample-repo.sh) with Bash and Git 2.28 or later. Each run prints the path to a new private Git repository under `TMPDIR` (default `/tmp`). It has no remote and already includes the Go module, tests, `.sdlc/config.json` and all three [repository skills](#install-repository-skills).
 
 ```sh
-demo=$(mktemp -d)
-cp -R testdata/pricing testdata/wrong-total "$demo/"
-(cd "$demo/pricing" && sdlc init && sdlc verify)
-(cd "$demo/wrong-total" && sdlc init && sdlc verify)
+sample=$(./scripts/sample-repo.sh) && cd "$sample"
 ```
 
-Both examples compile. The same independent test expects three items at 125 cents to cost 375 cents. The defective implementation adds the inputs and returns 128.
+In the sample, with [`sdlc` on PATH](#build-and-install), try both branches.
+
+```sh
+sdlc doctor
+sdlc verify           # main passes all four checks
+git switch broken
+sdlc verify           # unit fails with exit 1
+git diff broken main -- total.go
+git switch main
+sdlc verify --ci      # passing JSON report
+```
+
+The same test expects three items at 125 cents to cost 375 cents. On `broken`, the code adds the inputs and returns 128. Only `total.go` changes between branches. For a follow-up exercise, try the bulk discount in the sample's `INTENT.md`. When finished, leave the directory and delete the temporary repository.
 
 ## Project configuration
 
@@ -148,6 +176,8 @@ With Git and the race-detector prerequisites installed, run the [downstream suit
 ```sh
 go test -count=1 -v ./e2e/...
 go test -count=1 -v -run '^TestFreshRepositoryLifecycle$' ./e2e
+go test -count=1 -v -run '^TestSampleRepository' ./e2e
+go test -count=1 -v -run '^TestSkills' ./e2e
 
 # Linux only
 go test -count=1 -v -run '^TestWorkflow' ./e2e

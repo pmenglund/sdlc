@@ -1,6 +1,6 @@
 # Developing sdlc
 
-Read [intent](intent.md), the [registry](.sdlc/requirements.json), [security model](SECURITY.md) and the latest [development log](docs/development-log/) first. Work at the active [roadmap](ROADMAP.md) gate. Leave unrelated changes intact.
+Read [intent](INTENT.md), the [registry](.sdlc/requirements.json), [security model](SECURITY.md) and the latest [development log](docs/development-log/) first. Work at the active [roadmap](ROADMAP.md) gate. Leave unrelated changes intact.
 
 ## Guidance
 

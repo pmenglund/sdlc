@@ -68,7 +68,7 @@ func (tc scenario) specification(t *testing.T) string {
 	for n, ex := range tc.examples {
 		cases = append(cases, fields{"id": "case-" + string(rune('a'+n)), "args": []string{ex.input}, "baseline_stdout": ex.input + "\n", "stdout": ex.expected + "\n"})
 	}
-	data, err := json.Marshal(fields{"version": 1, "requirements": []fields{{"id": tc.name, "risk": "R1", "source": "intent.md", "description": tc.intent, "cases": cases}}})
+	data, err := json.Marshal(fields{"version": 1, "requirements": []fields{{"id": tc.name, "risk": "R1", "source": "INTENT.md", "description": tc.intent, "cases": cases}}})
 	if err != nil {
 		t.Fatal(err)
 	}

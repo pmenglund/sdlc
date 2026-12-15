@@ -2,7 +2,7 @@
 
 ## What a local pass establishes
 
-Run `sdlc onboard`, `init`, `doctor`, `verify` and `version` from a source build on Linux or macOS. Each verification uses the host's native Go build constraints. A pass on one host leaves code selected only on the other host untested. The Linux-only workflow, independent verification and approval commands require a separate Linux environment.
+Run `sdlc onboard`, `init`, `skills`, `doctor`, `verify` and `version` from a source build on Linux or macOS. Each verification uses the host's native Go build constraints. A pass on one host leaves code selected only on the other host untested. The Linux-only workflow, independent verification and approval commands require a separate Linux environment.
 
 The caller supplied a readable policy and a regular root `go.mod`. The fixed checks completed in sequence and each returned a passing observation. The project can request an extra race check. It cannot use this configuration to remove a core check or run an arbitrary command.
 
@@ -58,13 +58,23 @@ The [test harness](../e2e/helpers_test.go) builds one executable per suite invoc
 | Test | Observable result |
 | --- | --- |
 | [Onboarding](../e2e/onboard_test.go) | Setup asks for consent, preserves existing policy, and probes the real Go tools. |
+| [Repository skills](../e2e/skills_test.go) | Installation requires separate consent. Repeated setup preserves edits, update restores missing templates, linked paths fail and both sample branches match the CLI bundle. |
 | [Fresh repository](../e2e/lifecycle_test.go) | Version, initialization, doctor and verification succeed. The application prints 375. Changing multiplication to addition fails the unit check with 128 versus 375. Restoring the calculation passes the unchanged test. |
+| [Bundled sample](../e2e/sample_test.go) | Each [script invocation](../scripts/sample-repo.sh) creates a separate clean Git repository. Verification passes on `main`, fails the pricing assertion on `broken` and passes again after switching back. |
 | [Tool and policy failures](../e2e/failures_test.go) | Healthy projects reject formatting drift, compilation and vet defects, a data race, malformed or weakened policy and missing tools. Reinitialization preserves a customized policy. |
 | [Cancellation](../e2e/cancellation_test.go) | A real Go test holds a file lock while sleeping. After timeout or interrupt, the expected exit and unit check status appear and the harness can reacquire the lock. This checks that the test child stopped. |
 | [Go telemetry](../e2e/telemetry_test.go) | A downstream test observes `go env GOTELEMETRY` reporting `off`. Verification and doctor leave their temporary directory empty and the operator's home unchanged. |
 | [Integrity](../e2e/integrity_test.go) | Repeated passes on a clean tree and repeated failures on a modified tree preserve the path inventory, modes, file digests and Git status, including an existing executable. Git's own metadata directory is excluded. |
 
 These checks exercise controlled sample programs. The verifier cannot prevent arbitrary downstream tests from writing files or accessing resources available to their user.
+
+### Check Codex skill discovery
+
+The default tests validate the bundled metadata and template links. For an additional [discovery check](../e2e/skills_codex_test.go), use a trusted Codex CLI on PATH in an offline environment. This was tested on macOS with Codex CLI 0.174.0. The test uses an empty home, installs the skills into a disposable Git repository and asks the local app server for `skills/list` over standard input and output. It requires all three skills to be enabled at the expected repository paths with their display names, descriptions and prompts. It sends no model request.
+
+```sh
+go test -count=1 -tags=codexskills -run '^TestCodexSkillDiscovery$' ./e2e
+```
 
 ## Workflow scenarios on Linux
 

@@ -2,6 +2,9 @@
 
 ## Unreleased · 0.1.0-dev
 
+- Use `INTENT.md` as the default task file for `sdlc plan`, the sample repository and the bundled skills. For existing projects, rename the tracked file or pass its current path with `--intent`.
+- Bundle three offline Codex skills for intent, specification and planning. Opt in with `init --skills` or `onboard`, and use `skills install` or `skills update` in existing projects. The pricing sample includes the same skills.
+- Add `./scripts/sample-repo.sh` to create a disposable Go repository with passing and failing branches for local validation on macOS and Linux.
 - Support native macOS builds of `sdlc` for `onboard`, `init`, `doctor`, `verify` (including `--ci` and configured race checks) and `version`. Workflow, worker, governance and release operations remain Linux-only.
 - Bootstrap the Go module, Phase 1 behavioral registry, architecture decisions, threat model and baseline CI.
 - Introduce `init`, `doctor`, `verify` and `version` for Linux, strict configuration and schema-versioned local check results.

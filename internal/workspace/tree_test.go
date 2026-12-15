@@ -61,16 +61,16 @@ func TestCandidateBoundary(t *testing.T) {
 func TestInvalidTree(t *testing.T) {
 	ctx := t.Context()
 	dir := t.TempDir()
-	write(t, dir, "intent.md", "test")
+	write(t, dir, "INTENT.md", "test")
 	if _, err := Digest(ctx, dir, 3); !errors.Is(err, ErrSize) {
 		t.Fatalf("size limit: %v", err)
 	}
-	for _, path := range []string{"../intent.md", "/absolute", "a/../intent.md", "missing"} {
+	for _, path := range []string{"../INTENT.md", "/absolute", "a/../INTENT.md", "missing"} {
 		if _, err := Intent(dir, path); err == nil {
 			t.Fatalf("allowed %q", path)
 		}
 	}
-	if err := os.Symlink("intent.md", filepath.Join(dir, "link")); err != nil {
+	if err := os.Symlink("INTENT.md", filepath.Join(dir, "link")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Digest(ctx, dir, 1024); err == nil {

@@ -19,7 +19,7 @@
     "e2e/lifecycle_test.go": "ab9d1425a387db030917d35b11337b45e153ee4c1d4518b666226564cd91d04b",
     "e2e/telemetry_test.go": "6397f11ec538a5d41dad04894a120572e2bf98370f8ad23d616fb666855ce950",
     "go.mod": "600fd730c099ebbd6dd71fdeb15b0ea099e13cf3dd3ac2ae400b203b5ef50d42",
-    "intent.md": "a3ed9bb31487e0e2e3838e6e26831f5b9e5895492de0bdbebeafc1f33a9f6c6b",
+    "INTENT.md": "a3ed9bb31487e0e2e3838e6e26831f5b9e5895492de0bdbebeafc1f33a9f6c6b",
     "internal/cli/cli.go": "244785c80640a8038520ecd60bdc1cc8a6bc6222bdfce98833addf1c4cf45bf6",
     "internal/cli/cli_test.go": "45e842cc2e288c8dd6a25cffcf41d8c31ed773917fc8fa6e437dfd46e5d47379",
     "internal/cli/race_test.go": "994548e665007ce03cf3c47aaa603e1e75f9047c0f38308c8d041478683b948f",

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/pmenglund/sdlc/internal/config"
+	"github.com/pmenglund/sdlc/internal/skills"
 	"github.com/pmenglund/sdlc/internal/verification"
 	"github.com/pmenglund/sdlc/internal/worker"
 	"github.com/pmenglund/sdlc/internal/workflow"
@@ -29,17 +30,52 @@ func (r *report) block(ctx context.Context, err error) int {
 	return execution
 }
 
-func (r *report) onboard(ctx context.Context, yes bool, in io.Reader, diag io.Writer) int {
+func (r *report) applySkills(ctx context.Context, update bool) int {
+	result, err := skills.Apply(ctx, ".", update)
+	if r.Message != "" {
+		r.Message = strings.TrimSuffix(r.Message, ".") + ". "
+	}
+	if err != nil {
+		r.Message += "Repository skill setup failed. " + err.Error()
+		if r.Command == "init" || r.Command == "onboard" {
+			r.Message += ". Fix the problem and retry with sdlc skills install."
+		}
+		if ctx.Err() != nil {
+			r.Status = verification.Cancelled
+			return cancelled
+		}
+		r.Status = verification.Error
+		return invalid
+	}
+	r.Status = verification.Passed
+	switch {
+	case result.Created+result.Updated > 0:
+		r.Message += fmt.Sprintf("Installed %d files and updated %d in .agents/skills (sdlc %s).", result.Created, result.Updated, r.Version)
+	case len(result.Preserved) == 0:
+		r.Message += "Repository skills already match the bundled versions."
+	default:
+		r.Message += "No skill files changed."
+	}
+	if len(result.Preserved) > 0 {
+		r.Message += " Preserved " + strings.Join(result.Preserved, ", ")
+	}
+	return ok
+}
+
+func confirm(in *bufio.Reader, diag io.Writer, prompt string) bool {
+	fmt.Fprint(diag, prompt+" [y/N] ")
+	line, err := in.ReadSlice('\n')
+	answer := strings.TrimSpace(string(line))
+	return err == nil && (strings.EqualFold(answer, "yes") || strings.EqualFold(answer, "y"))
+}
+
+func (r *report) onboard(ctx context.Context, yes, withSkills bool, in io.Reader, diag io.Writer) int {
 	if info, err := os.Lstat("go.mod"); err != nil || !info.Mode().IsRegular() {
 		return r.block(ctx, errors.New("run onboard from a Go module root with a regular go.mod"))
 	}
-	if !yes {
-		fmt.Fprint(diag, "Check Go tools and create .sdlc/config.json if absent? [y/N] ")
-		line, err := bufio.NewReader(io.LimitReader(in, 64)).ReadString('\n')
-		answer := strings.ToLower(strings.TrimSpace(line))
-		if err != nil || (answer != "y" && answer != "yes") {
-			return r.block(ctx, errors.New("onboarding declined, no files created"))
-		}
+	answers := bufio.NewReaderSize(in, 64)
+	if !yes && !confirm(answers, diag, "Check Go tools and create .sdlc/config.json if absent?") {
+		return r.block(ctx, errors.New("onboarding declined, no files created"))
 	}
 	if ctx.Err() != nil {
 		return r.block(ctx, ctx.Err())
@@ -52,6 +88,9 @@ func (r *report) onboard(ctx context.Context, yes bool, in io.Reader, diag io.Wr
 		r.Message = "Go tools and policy ready. Run sdlc verify in a trusted checkout."
 		if runtime.GOOS == "linux" {
 			r.Message += " To use a clean commit in Docker, run sdlc worker --image <approved-id>."
+		}
+		if withSkills || (!yes && confirm(answers, diag, "Install Codex skills for intent, specification and planning in .agents/skills?")) {
+			return r.applySkills(ctx, false)
 		}
 	}
 	return code

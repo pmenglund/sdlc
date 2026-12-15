@@ -4,7 +4,7 @@
     {
       "id": "P1-001",
       "description": "Safe initialization",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R2",
       "acceptance": [
         "Start with all four mandatory checks and a 120 second timeout.",
@@ -26,7 +26,7 @@
     {
       "id": "P1-002",
       "description": "Strict configuration",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R3",
       "acceptance": [
         "Parse one bounded version 1 JSON policy with known, unique fields.",
@@ -48,7 +48,7 @@
     {
       "id": "P1-003",
       "description": "Preflight",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R1",
       "acceptance": [
         "Require a regular root go.mod and valid configuration.",
@@ -70,7 +70,7 @@
     {
       "id": "P1-004",
       "description": "Deterministic checks",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R2",
       "acceptance": [
         "Run formatting, build, vet, uncached tests and any required race test in order.",
@@ -97,7 +97,7 @@
     {
       "id": "P1-005",
       "description": "Bounded execution",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R2",
       "acceptance": [
         "Report start failure, timeout or signal separately from a check violation.",
@@ -120,7 +120,7 @@
     {
       "id": "P1-006",
       "description": "CLI contract",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R1",
       "acceptance": [
         "Provide human text, JSON v1 and stable exit codes.",
@@ -142,7 +142,7 @@
     {
       "id": "P1-007",
       "description": "Child environment",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R3",
       "acceptance": [
         "Pass literal arguments. Prevent inheritance of an arbitrary dummy credential or GOFLAGS.",
@@ -161,7 +161,7 @@
     {
       "id": "P1-008",
       "description": "Downstream project lifecycle and repository integrity",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R2",
       "acceptance": [
         "Build one CLI per E2E run. Exercise all four commands in a new Git repository and Go module under a path containing spaces.",
@@ -192,7 +192,7 @@
     {
       "id": "P1-009",
       "description": "Native validation on macOS and Linux",
-      "source": "intent.md#phase-1-contract",
+      "source": "INTENT.md#phase-1-contract",
       "risk": "R3",
       "acceptance": [
         "Build the CLI on each host and exercise version, onboard, init, doctor and verify, including --ci and a configured race check.",
@@ -225,9 +225,31 @@
       "observation": "docs/development-log/2026-12-12-macos.json"
     },
     {
+      "id": "P1-010",
+      "description": "Disposable pricing sample for local validation",
+      "source": "INTENT.md#phase-1-contract",
+      "risk": "R1",
+      "acceptance": [
+        "Each invocation of ./scripts/sample-repo.sh prints the path to a fresh, clean Git repository under the temporary directory with no remote and a tracked module, tests, policy and INTENT.md.",
+        "Doctor and all four checks pass on main. With the same tests and policy, broken fails the unit check with 128 instead of 375 and exit 1. Switching back to main restores a clean pass.",
+        "If Git initialization fails, exit nonzero, print no path and remove the incomplete repository."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end"
+      ],
+      "tests": [
+        "e2e/sample_test.go#TestSampleRepository",
+        "e2e/sample_test.go#TestSampleRepositorySetupFailure"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-sample.json"
+    },
+    {
       "id": "P2-001",
       "description": "Guarded workflow journal",
-      "source": "intent.md#phase-2-contract",
+      "source": "INTENT.md#phase-2-contract",
       "risk": "R3",
       "acceptance": [
         "Reconstruct state from the plan and bounded history. Reject illegal transitions, missing checks, wrong effect keys and checks linked to another candidate.",
@@ -250,7 +272,7 @@
     {
       "id": "P2-002",
       "description": "Git revision and candidate workspace",
-      "source": "intent.md#phase-2-contract",
+      "source": "INTENT.md#phase-2-contract",
       "risk": "R3",
       "acceptance": [
         "Require a clean original revision and regular files with matching Git blob IDs. Detect changed revisions, source or candidate bytes.",
@@ -274,7 +296,7 @@
     {
       "id": "P2-003",
       "description": "Codex execution contract",
-      "source": "intent.md#phase-2-contract",
+      "source": "INTENT.md#phase-2-contract",
       "risk": "R3",
       "acceptance": [
         "Check the requested CLI version, pass literal input, restrict permissions, and require one complete JSONL turn and a structured final response.",
@@ -299,7 +321,7 @@
     {
       "id": "P2-004",
       "description": "Cancellation and recovery",
-      "source": "intent.md#phase-2-contract",
+      "source": "INTENT.md#phase-2-contract",
       "risk": "R2",
       "acceptance": [
         "Resume a completed agent turn in a new CLI process without another dispatch. Block an uncertain outcome after abrupt process death.",
@@ -321,7 +343,7 @@
     {
       "id": "P2-005",
       "description": "Retry and resource budgets",
-      "source": "intent.md#phase-2-contract",
+      "source": "INTENT.md#phase-2-contract",
       "risk": "R2",
       "acceptance": [
         "Bound attempts, workflow and agent duration, concurrent runs, snapshot bytes and retained history. Refuse another dispatch at the configured token or estimated cost limit.",
@@ -349,7 +371,7 @@
     {
       "id": "P2-006",
       "description": "Downstream workflow outcomes",
-      "source": "intent.md#phase-2-contract",
+      "source": "INTENT.md#phase-2-contract",
       "risk": "R2",
       "acceptance": [
         "Build and exercise the real binary against a fresh committed Go project with real Go checks and a controlled backend. Require a passing original baseline before dispatch.",
@@ -372,7 +394,7 @@
     {
       "id": "P3-001",
       "description": "Independent example generation",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R3",
       "acceptance": [
         "Generate a bounded suite from an external specification without inspecting candidate behavior. Require unique IDs and a test for every requirement.",
@@ -395,7 +417,7 @@
     {
       "id": "P3-002",
       "description": "Exact baseline and candidate observations",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R3",
       "acceptance": [
         "Require the expected original behavior and a passing candidate for the pinned suite and committed inputs. Reject stale revisions, digest mismatches and incorrect results even after passing unit tests.",
@@ -416,7 +438,7 @@
     {
       "id": "P3-003",
       "description": "Independent workflow checks",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R3",
       "acceptance": [
         "Recheck the external suite at the baseline and on the assembled candidate. Reject a modified suite before the next dispatch."
@@ -435,7 +457,7 @@
     {
       "id": "P4-001",
       "description": "Architecture and external risk floors",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R2",
       "acceptance": [
         "Reject forbidden module-local imports and unapproved importers. Match literal paths and slash-delimited package trees precisely.",
@@ -459,7 +481,7 @@
     {
       "id": "P4-002",
       "description": "Evidence, approvals and integration",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R3",
       "acceptance": [
         "Enforce an externally pinned policy, workflow, check configuration, verifier and suite. Require signed decisions and independently reproduce the exact statement.",
@@ -481,7 +503,7 @@
     {
       "id": "P4-003",
       "description": "Restricted guests and protected CI",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R3",
       "acceptance": [
         "Verify on real WASI guests that synthetic host credentials cannot be read or overwritten, even from a compiled Go test. Interrupt a nonterminating guest.",
@@ -505,7 +527,7 @@
     {
       "id": "P5-001",
       "description": "Measurement and offline telemetry",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R2",
       "acceptance": [
         "Include failed turns, observed verification work and optional costs. Omit unavailable cost per acceptance and reject decisions for another candidate.",
@@ -529,7 +551,7 @@
     {
       "id": "P5-002",
       "description": "Matched trials and sampled review",
-      "source": "intent.md#verification-and-governance-contract",
+      "source": "INTENT.md#verification-and-governance-contract",
       "risk": "R2",
       "acceptance": [
         "Preserve the original source, task, suite, toolchain and budget settings. Refuse a replay when the project advances.",
@@ -552,7 +574,7 @@
     {
       "id": "P6-001",
       "description": "Live worker and offline controls",
-      "source": "intent.md#validation-and-release-readiness",
+      "source": "INTENT.md#validation-and-release-readiness",
       "risk": "R3",
       "acceptance": [
         "Run five synthetic cases without ambient Codex access. Live calls require explicit build tags, identity, prices and consent.",
@@ -574,7 +596,7 @@
     {
       "id": "P6-002",
       "description": "Verified handoff and downstream lifecycle",
-      "source": "intent.md#validation-and-release-readiness",
+      "source": "INTENT.md#validation-and-release-readiness",
       "risk": "R3",
       "acceptance": [
         "Export a complete pending tree once. Block changed, incomplete or failed inputs and leave no partial output.",
@@ -596,7 +618,7 @@
     {
       "id": "P6-003",
       "description": "Self-verification and workflow replay",
-      "source": "intent.md#validation-and-release-readiness",
+      "source": "INTENT.md#validation-and-release-readiness",
       "risk": "R2",
       "acceptance": [
         "Use the previous verifier to check the development tree. Stage the recorded code change through the CLI on the prior source without editing the real checkout."
@@ -616,7 +638,7 @@
     {
       "id": "P6-004",
       "description": "Authority and worker boundaries",
-      "source": "intent.md#validation-and-release-readiness",
+      "source": "INTENT.md#validation-and-release-readiness",
       "risk": "R3",
       "acceptance": [
         "Reject indirect branch destinations, unsafe seed files, forked or wrong-branch CI evidence and guest access to host secrets."
@@ -637,7 +659,7 @@
     {
       "id": "P6-005",
       "description": "Cohort reporting",
-      "source": "intent.md#validation-and-release-readiness",
+      "source": "INTENT.md#validation-and-release-readiness",
       "risk": "R2",
       "acceptance": [
         "Count stopped tasks once, retain unknown usage and include failed work in the numerator for cost per acceptance.",
@@ -659,7 +681,7 @@
     {
       "id": "P6-006",
       "description": "Reproducible distribution and protected publication",
-      "source": "intent.md#validation-and-release-readiness",
+      "source": "INTENT.md#validation-and-release-readiness",
       "risk": "R3",
       "acceptance": [
         "Rebuild both static Linux packages identically and reject wrong identities, missing trials and archive tampering.",
@@ -680,7 +702,7 @@
     {
       "id": "P7-001",
       "description": "Authorized live validation",
-      "source": "intent.md#production-adoption",
+      "source": "INTENT.md#production-adoption",
       "risk": "R3",
       "acceptance": [
         "Require a pinned Codex executable, isolated login home, controlled worker image and explicit consent before dispatch.",
@@ -703,7 +725,7 @@
     {
       "id": "P7-002",
       "description": "Offline native verification worker",
-      "source": "intent.md#production-adoption",
+      "source": "INTENT.md#production-adoption",
       "risk": "R3",
       "acceptance": [
         "Use a digest-pinned local container with bounded input and resources. Reject missing checks, invalid receipts, mutable tags and altered sources.",
@@ -726,7 +748,7 @@
     {
       "id": "P7-003",
       "description": "Hosted change coordination",
-      "source": "intent.md#production-adoption",
+      "source": "INTENT.md#production-adoption",
       "risk": "R3",
       "acceptance": [
         "Publish to a new approved branch and reuse only a matching PR. Inspect current CI and reject unsigned, redirected, stale or unprotected merges."
@@ -747,7 +769,7 @@
     {
       "id": "P7-004",
       "description": "Representative task cohort",
-      "source": "intent.md#production-adoption",
+      "source": "INTENT.md#production-adoption",
       "risk": "R2",
       "acceptance": [
         "Exercise customer ID normalization, time zone rollover and CSV handling in fresh projects. Report signed outcomes, request counts, retries, latency and estimated cost separately from negative controls."
@@ -767,7 +789,7 @@
     {
       "id": "P7-005",
       "description": "Release qualification and consumer verification",
-      "source": "intent.md#production-adoption",
+      "source": "INTENT.md#production-adoption",
       "risk": "R3",
       "acceptance": [
         "Require pinned live controls and representative reports before publication. Verify provenance and version, source and binary digests on receipt."
@@ -788,7 +810,7 @@
     {
       "id": "P7-006",
       "description": "Onboarding and workflow inspection",
-      "source": "intent.md#production-adoption",
+      "source": "INTENT.md#production-adoption",
       "risk": "R1",
       "acceptance": [
         "Obtain consent before initializing a Go module policy. Validate existing policy without replacement. Inspect workflow state and next steps without dispatch or path disclosure."
@@ -804,6 +826,40 @@
       "status": "observed_locally",
       "approved_exceptions": [],
       "observation": "docs/development-log/2026-12-13-phase-7.json"
+    },
+    {
+      "id": "P7-007",
+      "description": "Optional repository authoring skills",
+      "source": "INTENT.md#production-adoption",
+      "risk": "R2",
+      "acceptance": [
+        "On macOS and Linux, init --skills and explicit onboarding consent install all three skills, templates and Codex metadata offline. Plain init and onboard --yes leave skills untouched.",
+        "Install missing files without overwriting. Update only known versions at fixed paths, restore missing files and report preserved edits. Reject links and special files.",
+        "Support JSON results, retry after partial setup, and include the same skill files in the tracked pricing example. Keep verification and approval independent of authoring."
+      ],
+      "methods": [
+        "black-box",
+        "end-to-end",
+        "package-test"
+      ],
+      "tests": [
+        "e2e/skills_test.go#TestSkillsSetup",
+        "e2e/skills_test.go#TestSkillsMaintenance",
+        "e2e/skills_test.go#TestSkillsRejectLinks",
+        "e2e/skills_test.go#TestSkillsUsage",
+        "e2e/skills_test.go#TestSkillsSample",
+        "e2e/skills_codex_test.go#TestCodexSkillDiscovery",
+        "internal/cli/skills_test.go#TestSkillsSetupRetry",
+        "internal/skills/skills_test.go#TestSkillMetadata",
+        "internal/skills/skills_test.go#TestReleaseContents",
+        "internal/skills/skills_test.go#TestUpdateStockOnly",
+        "internal/skills/skills_test.go#TestRejectUnsafeDestinations",
+        "internal/skills/skills_test.go#TestCancelAndLock",
+        "internal/skills/skills_test.go#TestPublishPreservesConcurrentEdit"
+      ],
+      "status": "observed_locally",
+      "approved_exceptions": [],
+      "observation": "docs/development-log/2026-12-12-skills.json"
     }
   ]
 }

@@ -64,7 +64,7 @@ func planWorkflow(t *testing.T, action string) workflowFixture {
 	t.Helper()
 	p := newProject(t)
 	p.run(t, 0, "passed", "init")
-	p.write(t, "intent.md", "Reverse the order of the operands in the price multiplication.\n")
+	p.write(t, "INTENT.md", "Reverse the order of the operands in the price multiplication.\n")
 	for _, dir := range []string{".github", "acceptance", "e2e"} {
 		if err := os.Mkdir(filepath.Join(p.root, dir), 0700); err != nil {
 			t.Fatal(err)

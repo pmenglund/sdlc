@@ -13,7 +13,7 @@
     "acceptance/single_test.go": "0eb4980f28a341e8fb92e7ed2ee7f86476eeaa64b4a3e85ab62593f9737cfa91",
     "cmd/sdlc/main.go": "6758cde0749f9f9270389e804310e9c720aa283554f517e6835abe8f4855202f",
     "go.mod": "600fd730c099ebbd6dd71fdeb15b0ea099e13cf3dd3ac2ae400b203b5ef50d42",
-    "intent.md": "140e0cb8f0f72825c558e74ec23d396711228983d410ce009630fc4e21721b0a",
+    "INTENT.md": "140e0cb8f0f72825c558e74ec23d396711228983d410ce009630fc4e21721b0a",
     "internal/cli/cli.go": "244785c80640a8038520ecd60bdc1cc8a6bc6222bdfce98833addf1c4cf45bf6",
     "internal/cli/cli_test.go": "45e842cc2e288c8dd6a25cffcf41d8c31ed773917fc8fa6e437dfd46e5d47379",
     "internal/cli/race_test.go": "994548e665007ce03cf3c47aaa603e1e75f9047c0f38308c8d041478683b948f",

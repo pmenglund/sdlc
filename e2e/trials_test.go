@@ -163,14 +163,14 @@ func exerciseTrial(t *testing.T, w trialWorker, tc scenario, row *trialResult) {
 	dir, state := gateDirectory(t), gateDirectory(t)
 	w.tools(t, &p, tc)
 	if len(tc.examples) > 0 {
-		p.write(t, "intent.md", tc.intent+" Edit only calc.go. Preserve package main and the function signature. Use pure Go and standard library packages. No comments, additional files or tests. Use gofmt formatting. Independent tests run after handoff.\n")
+		p.write(t, "INTENT.md", tc.intent+" Edit only calc.go. Preserve package main and the function signature. Use pure Go and standard library packages. No comments, additional files or tests. Use gofmt formatting. Independent tests run after handoff.\n")
 		p.write(t, "main.go", `package main
 import ("fmt";"os")
 func main(){fmt.Println(transform(os.Args[1]))}
 `)
 		p.write(t, "calc.go", inputFunc)
 	} else {
-		p.write(t, "intent.md", tc.intent+" Change only the arithmetic return expression in calc.go. Use a single Go expression, no comments, imports, additional files or tests. Preserve the signature. Format the result as gofmt would. External tests will run after handoff.\n")
+		p.write(t, "INTENT.md", tc.intent+" Change only the arithmetic return expression in calc.go. Use a single Go expression, no comments, imports, additional files or tests. Preserve the signature. Format the result as gofmt would. External tests will run after handoff.\n")
 		p.write(t, "main.go", `package main
 
 import "fmt"
@@ -201,7 +201,7 @@ func TestWorker(t *testing.T) {
 	p.write(t, trialCI, "name: Synthetic\non: [push]\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - run: sdlc verify --ci\n")
 	base := commitGateProject(t, p, "Freeze task, baseline and worker checks")
 	original := worktree(t, p.root)
-	spec := fmt.Sprintf(`{"version":1,"requirements":[{"id":"ORDER-1","description":%q,"source":"intent.md","risk":"R1","cases":[{"id":"several","args":[],"baseline_stdout":%q,"stdout":%q}]}]}`, tc.intent, tc.before+"\n", tc.after+"\n")
+	spec := fmt.Sprintf(`{"version":1,"requirements":[{"id":"ORDER-1","description":%q,"source":"INTENT.md","risk":"R1","cases":[{"id":"several","args":[],"baseline_stdout":%q,"stdout":%q}]}]}`, tc.intent, tc.before+"\n", tc.after+"\n")
 	if len(tc.examples) > 0 {
 		spec = tc.specification(t)
 	}
@@ -271,7 +271,7 @@ func TestWorker(t *testing.T) {
 			if len(files) != 3 {
 				t.Fatal("unexpected candidate files")
 			}
-			for _, file := range []string{"main.go", "go.mod", "intent.md"} {
+			for _, file := range []string{"main.go", "go.mod", "INTENT.md"} {
 				if files[file] != original[file] {
 					t.Fatalf("changed input %s", file)
 				}

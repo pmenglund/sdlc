@@ -9,7 +9,9 @@ sdlc onboard
 sdlc inspect --id feature-1 --state-dir "$state" --format=json
 ```
 
-Run `onboard` from a Go module root. It asks before creating a default policy or checking the toolchain. Use `--yes` for unattended setup. Declining or closing the prompt returns 3 without changes. Existing policy bytes are preserved. Invalid policies fail. The prompt goes to stderr so JSON output stays machine-readable.
+Run `onboard` from a Go module root. It asks before creating a default policy or checking the toolchain. Declining or closing this prompt returns 3 without changes. Existing policy bytes are preserved. Invalid policies fail.
+
+After a successful preflight, a separate prompt offers the [repository skills](../README.md#install-repository-skills). Declining or closing this second prompt completes setup without skills. Both prompts go to stderr. For unattended use, `--yes` runs setup alone and `--yes --skills` also installs the bundle. Setup and skills work on macOS and Linux.
 
 `inspect` reads the journal without advancing it. It reports the ID, state, number of attempts, last failed check when applicable, and a recommended next action. This is a read result. Exit 0 from inspection says nothing about acceptance. Use `status` privately for the complete journal. Keep the same state directory on subsequent commands.
 

@@ -27,7 +27,7 @@
     "e2e/workflow_test.go": "a869f036d7d3cd9d649b5c603dae87d2a40bf56d11f112c3433bb299e60348fa",
     "go.mod": "40f2bed8c771ee3f1502410a8564ac00133c71669be2b681ead85b3868c86531",
     "go.sum": "cea54d921525fe5bc10db3146d1e25ef004400a3c2386acae505c4b582c0255f",
-    "intent.md": "18343e5d0f797e7452883b354cbc2ad05356e6b4bbe5a417e8adceb35924f6a1",
+    "INTENT.md": "18343e5d0f797e7452883b354cbc2ad05356e6b4bbe5a417e8adceb35924f6a1",
     "internal/agent/agent.go": "d287748d68ef1e5fe15f224c949b38d44cc7230856f7dbad82b123c92c450445",
     "internal/agent/codex/codex.go": "7bf775250f87f78d595ffe0b86e7b0b47bf94dba106b5f017e98b791985790c8",
     "internal/agent/codex/codex_test.go": "9bebcfb95c130a5acd241f3b45a558782eb1cc0a15eefa65f38eac0db3f19b34",

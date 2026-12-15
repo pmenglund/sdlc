@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDLC Specification"
+  short_description: "Turn accepted intent into a grounded specification"
+  default_prompt: "Use $sdlc-spec to create SPEC.md from the accepted intent document in the selected project's root."
